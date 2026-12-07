@@ -2,10 +2,10 @@
 % Technical documentation: stage-by-stage implementation record
 % ---------------------------------------------------------------------------
 \section{Implementation Record, Stage by Stage}\label{sec:stages}
-Each pipeline stage is one script in \texttt{scripts/}; all stages share the
-library code in \texttt{src/} and write their outputs to \texttt{results/}.
-For every stage we state its objective, method, implementation, validation,
-outputs and contribution to the project goal.
+Each stage is one script under \texttt{scripts/}. Shared library code lives
+in \texttt{src/}; outputs go to \texttt{results/}. For each stage I note the
+goal, how it was done, what was checked, what was written out, and how it
+feeds the project questions.
 
 \subsection{Stage 1: Data acquisition and profiling (\texttt{01\_prepare\_data.py})}
 \textbf{Objective.} Obtain NN5 reproducibly and understand its structure,
