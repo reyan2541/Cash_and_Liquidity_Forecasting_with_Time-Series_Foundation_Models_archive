@@ -1,240 +1,313 @@
-\documentclass[conference,10pt]{IEEEtran}
+\documentclass[10pt,a4paper]{article}
+
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=0.88]{inconsolata}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage[hidelinks]{hyperref}
-\usepackage{microtype}
 \usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage[font=small,labelfont={bf},labelsep=period]{caption}
+\usepackage[compact]{titlesec}
+\usepackage[titles]{tocloft}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,pageanchor=false]{hyperref}
+\usepackage{microtype}
+
 \graphicspath{{figures/}}
-\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
-\renewcommand{\bibfont}{\footnotesize}
-\setlength{\bibsep}{0.5pt}
+\setstretch{1.05}
+\setlength{\parskip}{0.32em}
+\setlength{\parindent}{0pt}
+
+\titleformat{\section}{\Large\bfseries}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus 0.3ex}{0.8ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus 0.2ex}{0.5ex}
+
+\renewcommand{\cfttoctitlefont}{\Huge\bfseries\centering}
+\renewcommand{\cftaftertoctitle}{\par\vspace{1.2em}}
+\renewcommand{\cftsecfont}{\bfseries\large}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecfont}{\normalsize}
+\setlength{\cftbeforesecskip}{0.85em}
+\setlength{\cftbeforesubsecskip}{0.25em}
+\setlength{\cftsecindent}{0pt}
+\setlength{\cftsubsecindent}{1.4em}
 
 \begin{document}
-\title{Is Zero-Shot Good Enough? Cash and Liquidity Forecasting\\ with Time-Series Foundation Models on NN5}
-\author{\IEEEauthorblockN{Anwar Gashaw \quad ID: GSR/8817/18}
-\IEEEauthorblockA{MSc in Artificial Intelligence, School of Information Technology and Engineering, Addis Ababa University\\
-AI in Financial Services, Project 10 \quad Instructor: Natnael Argaw (PhD)}}
-\maketitle
 
-\begin{abstract}
-Banks must decide every day how much cash to load into each ATM; too little
-causes stock-outs, too much leaves idle cash. We ask whether time-series
-foundation models (TSFMs) can do this forecasting zero-shot and when
-fine-tuning pays off. On NN5 (111 UK ATMs, 791 days) with a strict
-rolling-origin protocol, a newsvendor cost model and leakage tests, we
-compare Chronos-Bolt and Chronos-2, zero-shot and fine-tuned, with seasonal
-naive, AutoETS, AutoARIMA and a tuned global LightGBM. Zero-shot TSFMs beat
-the classical local baselines (MASE 0.862 for Chronos-2 with calendar
-covariates vs.\ 1.068 for AutoARIMA) and are within 0.004 of the best model one week ahead,
-but the tuned LightGBM is best overall (MASE 0.799) and has the lowest
-stock-out cost. Fine-tuning improves the uncontaminated Chronos-Bolt on 89\%
-of ATMs, but it makes Chronos-2 worse on the test set: it helps on ordinary
-days and hurts badly over Christmas, an event the holiday-free validation
-window cannot reveal. This negative result is reported honestly.
-\end{abstract}
+% ========================= Cover page =========================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.2cm}
+\includegraphics[width=3.6cm]{aau_logo.png}\\[0.9cm]
+{\scshape\large Addis Ababa University\par}
+\vspace{0.35cm}
+{\large School of Information Technology and Engineering\par}
+\vspace{0.12cm}
+{\large MSc in Artificial Intelligence\par}
+\vspace{1.6cm}
+{\rule{0.62\textwidth}{0.7pt}\par}
+\vspace{0.8cm}
+{\LARGE\bfseries Cash and Liquidity Forecasting with\\[6pt]
+Time-Series Foundation Models\par}
+\vspace{0.5cm}
+{\large Is Zero-Shot Forecasting Sufficient on NN5?\par}
+\vspace{0.7cm}
+{\rule{0.62\textwidth}{0.7pt}\par}
+\vspace{0.85cm}
+{\Large\itshape Project Report\par}
+\vspace{0.3cm}
+{\large AI in Financial Services, Project~10\par}
+\vfill
+{\renewcommand{\arraystretch}{1.4}%
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{}}
+\textsc{Student} & Anwar Gashaw \\
+\textsc{Student ID} & GSR/8817/18 \\
+\textsc{Instructor} & Natnael Argaw (PhD) \\
+\textsc{Date} & December 2026 \\
+\end{tabular}}
+\vspace{1.8cm}
+\end{titlepage}
+
+% ========================= Contents =========================
+\pagenumbering{roman}
+\pagestyle{plain}
+\begin{center}
+\includegraphics[width=2.2cm]{aau_logo.png}\\[0.6cm]
+{\Large\bfseries Contents\par}
+\vspace{0.4cm}
+\end{center}
+\renewcommand{\contentsname}{}
+\tableofcontents
+\clearpage
+
+% ========================= Report body (4 pages) =========================
+\pagenumbering{arabic}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+This report presents Project~10 of \emph{AI in Financial Services}: forecasting
+daily ATM cash withdrawals with time-series foundation models (TSFMs), and
+testing whether zero-shot forecasting is sufficient and when fine-tuning helps.
+On NN5 (111 UK ATMs, 791 days), with rolling-origin evaluation, a newsvendor
+stock-out cost and leakage tests, Chronos-Bolt and Chronos-2 are compared---
+zero-shot and fine-tuned---against seasonal naive, AutoETS, AutoARIMA and a
+tuned global LightGBM. Zero-shot TSFMs beat classical local baselines
+(Chronos-2 with calendar covariates: MASE 0.862; AutoARIMA: 1.068) and lead in
+the first week, but LightGBM is best over eight weeks (MASE 0.799) with the
+lowest stock-out cost. Fine-tuning helps Chronos-Bolt on 89\% of ATMs, yet
+hurts Chronos-2 on the test set: ordinary weeks improve while Christmas skill
+is lost, and a holiday-free validation window cannot detect that trade-off.
 
 \section{Problem and Industry Link}
-\textbf{Job and precedent.} ATM cash planning serves the \emph{Payments} job of
-finance (positioning physical cash where customers need it), with a link to
-\emph{Risk} (branch liquidity). In the course's task map it is ``signals and
-forecasting'': time-series regression, solved by time-series foundation models.
-Banks and ATM operators run per-machine withdrawal forecasts to schedule
-cash-in-transit replenishment \citep{venkatesh2014atm}; the NN5 competition
-was built on this task \citep{crone2008nn5,andrawis2011nn5}. TSFMs such as
+ATM cash replenishment is a daily operational decision in retail banking. If
+too little cash is loaded, the machine stock-outs: customers are turned away,
+fee income is lost and an emergency cash-in-transit (CIT) run may be needed.
+If too much is loaded, cash sits idle, must be insured and earns nothing. The
+same forecasting problem appears in short-term liquidity planning
+\citep{bcbs2008liquidity}.
+
+Within the four jobs of finance, this project serves \emph{Payments}
+(placing physical cash where customers need it) and also touches \emph{Risk}
+through branch liquidity. Methodologically it is a signals-and-forecasting
+problem: multivariate time-series regression. Banks and ATM operators already
+forecast per-machine withdrawals to schedule CIT
+\citep{venkatesh2014atm}. The NN5 competition was built on this setting
+\citep{crone2008nn5,andrawis2011nn5}. Time-series foundation models such as
 Chronos \citep{ansari2024chronos}, Chronos-2 \citep{ansari2025chronos2} and
-TimesFM \citep{das2024timesfm} promise one pretrained model instead of a
-per-portfolio modelling effort.
+TimesFM \citep{das2024timesfm} aim to replace fitting a separate model for
+every portfolio with one pretrained model.
 
-\textbf{Formulation.} Given the history $y_{i,<c}$ of ATM $i$ at origin $c$,
-predict quantiles $\hat q^{(\tau)}_{i,c+h-1}$, $\tau\in\{0.1,\dots,0.9\}$, for
-$h=1,\dots,56$. With stock-out cost $c_u$ and idle-cash cost $c_o$ per unit,
-the cost $C(s,y)=c_u(y-s)^+ + c_o(s-y)^+$ is minimised by loading the
-$\tau^\ast=c_u/(c_u+c_o)$ quantile \citep{khouja1999newsvendor}; we use
-$c_u/c_o=9$ ($\tau^\ast=0.9$) and test ratios 1--9.
+Given history $y_{i,<c}$ for ATM $i$ at origin $c$, the model outputs
+quantiles $\hat q^{(\tau)}_{i,c+h-1}$ for $\tau\in\{0.1,\dots,0.9\}$ and
+horizons $h=1,\dots,56$. With unit stock-out cost $c_u$ and idle-cash cost
+$c_o$, the newsvendor solution loads $s^\ast=F^{-1}(c_u/(c_u+c_o))$
+\citep{khouja1999newsvendor}. The main setting uses $c_u/c_o=9$
+($\tau^\ast=0.9$, a 90\% service level); sensitivity is checked for ratios
+from 1 to 9 so the ranking does not depend on one arbitrary cost choice.
 
-\textbf{Challenges.} \emph{C1 imbalance \& asymmetric costs:} quantile forecasts, cost-based
-evaluation. \emph{C2 drift \& adversaries:} holidays shift demand, and the benchmark may be
-in the pre-training data; forward-in-time windows, frozen models, contamination probe.
-\emph{C3 delayed \& biased labels:} zero or missing days mean the ATM was empty or
-broken, so they are censored demand, never scored. \emph{C4 low signal-to-noise:} long
-horizons; tuned baselines, paired bootstrap. \emph{C5 explainability \& fairness:}
-TreeSHAP, calibration, service parity. \emph{C6 latency, scale \& privacy:} latency reported.
+Six challenges dominate ATM cash forecasting. Table~\ref{tab:challenges}
+states, for each one, why it arises in this setting and how the design
+responds.
+\begin{table}[H]
+\centering\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\caption{Challenges C1--C6: why they matter for ATM cash forecasting and how this study addresses them.}
+\label{tab:challenges}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{4.0cm}X@{}}
+\toprule
+& Why it matters here & How this study addresses it \\
+\midrule
+\textbf{C1} & Stock-outs cost far more than idle cash, so MAE alone misranks models. &
+Full quantile forecasts; load the newsvendor quantile $\tau^\ast=c_u/(c_u+c_o)$; rank by stock-out cost as well as MASE/sMAPE; sensitivity over ratios 1:1--9:1. \\
+\textbf{C2} & Holidays shift demand; Chronos-2 may have seen NN5 in pretraining. &
+Forward-in-time rolling origins only; learned models frozen before the first test day; context-length probe for memorisation versus reading last year's Christmas. \\
+\textbf{C3} & Zeros/missing days usually mean a closed, empty or broken ATM, not zero demand. &
+Treat as censored: never score them; pass \texttt{NaN} to Chronos; causal same-weekday imputation (past values only) for classical models. \\
+\textbf{C4} & Multi-week horizons have weak signal relative to noise. &
+Compare against tuned seasonal naive, AutoETS, AutoARIMA and global LightGBM; paired bootstrap CIs over ATMs. \\
+\textbf{C5} & Loads must be explainable, and stock-outs must not hit some communities harder. &
+TreeSHAP for LightGBM; calibration and segment errors for TSFMs; service-parity check across ATM volume terciles. \\
+\textbf{C6} & Networks re-forecast many ATMs on a schedule, often on CPU. &
+Report wall-clock training and inference time for every model so accuracy is weighed against cost. \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Data and Baselines}
-NN5 \citep{crone2008nn5,godahewa2021monash} holds daily withdrawals of 111
-ATMs from 18 Mar 1996 to 17 May 1998 (791 days); 2.39\% of cells are NaN
-(1{,}677) or zero (419). Zeros cluster on bank holidays, so both are treated
-as censored demand (C3): excluded from metrics, passed as NaN to Chronos, and
-causally imputed (median of the previous four same-weekday values) for models
-needing complete inputs. Demand is strongly weekly (Thursday $1.49\times$,
-Saturday $0.70\times$ the mean).
+NN5 \citep{crone2008nn5,godahewa2021monash} holds daily withdrawals from 111
+UK ATMs (18~March~1996--17~May~1998, 791 days). About 2.39\% of cells are
+missing (1{,}677) or exactly zero (419). Zeros cluster on bank holidays, so
+both are treated as censored demand (C3): excluded from metrics, passed as
+\texttt{NaN} to Chronos, and causally imputed for complete-input models
+(median of the previous four same-weekday values). Demand is strongly weekly
+(Thursday $1.49\times$, Saturday $0.70\times$ the mean).
 
-\textbf{Protocol.} Random splits are invalid for forecasting
-\citep{tashman2000origin,bergmeir2018cv}. A validation origin (forecasting
-6 Oct--30 Nov 1997) is used only for model selection; three non-overlapping
-56-day test origins cover 1 Dec 1997--17 May 1998 (Christmas, Easter, May bank
-holidays). Learned models (LightGBM, fine-tuned TSFMs) are trained once on
-data before 1 Dec 1997 and frozen; local models are refitted per origin. A
-test suite checks that features, targets and imputation are unchanged when all
-values after the origin are replaced by noise (all six tests pass).
+Random splits are invalid for forecasting
+\citep{tashman2000origin,bergmeir2018cv}. One validation origin
+(6~October--30~November~1997) is used only for selection; three
+non-overlapping 56-day test origins cover 1~December~1997--17~May~1998
+(Christmas, Easter, spring holidays). Learned models are trained once before
+1~December~1997 and frozen; local models are refitted per origin. A leakage
+suite confirms features, targets and imputation are unchanged when all values
+at or after the origin are replaced by noise (six tests pass).
 
-\textbf{Metrics.} MASE (season 7) \citep{hyndman2006mase} and sMAPE of the
-median, by horizon bucket; weighted quantile loss (wQL) and 80\% interval
-coverage \citep{gneiting2007scoring}; newsvendor cost per unit of demand and
-stock-out rate at $\tau^\ast=0.9$; paired bootstrap over ATMs (5{,}000
-resamples) for differences \citep{efron1993bootstrap}.
-
-\textbf{Baselines.} Seasonal naive; AutoETS \citep{hyndman2002ets} and
-AutoARIMA \citep{hyndman2008arima} via statsforecast
-\citep{garza2022statsforecast}; and a global direct multi-horizon LightGBM
-\citep{ke2017lightgbm,makridakis2022m5}: one pinball-loss model per quantile,
-31 scale-free features (lags 1--14, same-weekday lags, rolling statistics,
-the value 364 days earlier, horizon, calendar of the target day), tuned on the
-validation window (31 leaves, 251 rounds).
+Metrics: MASE (season 7) \citep{hyndman2006mase} and sMAPE by horizon bucket;
+weighted quantile loss and 80\% coverage \citep{gneiting2007scoring};
+newsvendor cost and stock-out rate at $\tau^\ast=0.9$; paired bootstrap over
+ATMs (5{,}000 resamples) \citep{efron1993bootstrap}. Baselines: seasonal
+naive; AutoETS \citep{hyndman2002ets} and AutoARIMA
+\citep{hyndman2008arima} via statsforecast \citep{garza2022statsforecast};
+and a global direct multi-horizon LightGBM
+\citep{ke2017lightgbm,makridakis2022m5} (one pinball model per quantile, 31
+scale-free features including lag-364 and calendar covariates), tuned on
+validation (31 leaves, 251 rounds).
 
 \section{Method and Experiments}
-\textbf{Zero-shot TSFMs.} Chronos-Bolt Tiny/Small/Base (patch-based T5,
-direct quantile decoding) and Chronos-2 Small/Base (encoder with group
-attention and known-future covariates, state of the art on GIFT-Eval
-\citep{aksu2024gifteval}). NN5 was a held-out zero-shot benchmark of Chronos,
-so Bolt results are uncontaminated; Chronos-2's corpus includes the NN5
-collection, so we probe for memorisation.
-\textbf{Fine-tuning.} Chronos-2: library \texttt{fit} (AdamW, batch 32,
-context 512), full (lr $10^{-5}$) and LoRA \citep{hu2022lora} (rank 8 on attention and output layers, lr $10^{-4}$). Chronos-Bolt: our leakage-free loop sampling
-random 56-day windows inside the training history with random context
-lengths and the model's masked quantile loss (lr $10^{-5}$ and $10^{-4}$).
-Steps are chosen on the validation curve, then the model is re-fine-tuned from
-the pretrained weights on all pre-test data (Chronos-2 full: 100 steps, 25\,min; LoRA: 25 steps, 4\,min;
-Bolt-Small: 100 steps at $10^{-4}$, 8\,min, CPU only).
-\textbf{Ablations.} Model size; context length (28--448 days, full); calendar
-covariates (holiday flag and distance, Christmas, month end) for Chronos-2 and
-LightGBM; fine-tuning steps (25 vs.\ 100).
+The TSFMs are Chronos-Bolt (Tiny/Small/Base; patch-based T5 quantile decoding)
+and Chronos-2 (Small/Base; encoder with group attention and known-future
+covariates; strong on GIFT-Eval \citep{aksu2024gifteval}). NN5 was held out
+for Chronos, so Bolt is uncontaminated; Chronos-2's corpus includes NN5, so
+memorisation is probed separately. Chronos-2 is fine-tuned with library
+\texttt{fit} (AdamW, batch 32, context 512) under full fine-tuning (lr
+$10^{-5}$) and LoRA \citep{hu2022lora} (rank 8, lr $10^{-4}$). Chronos-Bolt
+has no library fine-tuning path, so a leakage-free loop samples random 56-day
+windows inside training history with randomised context length and minimises
+the masked quantile loss. Steps are chosen on validation, then models are
+re-fine-tuned from pretrained weights on all pre-test data (Chronos-2 full:
+100 steps, 25~min; LoRA: 25 steps, 4~min; Bolt-Small: 100 steps at $10^{-4}$,
+8~min; CPU). Ablations: model size, context length (28--448 days and full),
+calendar covariates and fine-tuning depth (25 vs.\ 100 steps).
 
 \section{Results}
-\begin{table*}[t]
+\begin{table}[H]
 \centering\footnotesize
-\caption{Test results over three rolling origins (111 ATMs $\times$ 56 days $\times$ 3). Cost: newsvendor cost per unit of demand at $c_u/c_o=9$ (loading the 0.9 quantile); SO: stock-out rate (target 10\%); Cov$_{80}$: coverage of the 80\% interval. ZS = zero-shot, FT = fine-tuned. Best in bold.}
+\setlength{\tabcolsep}{3.5pt}
+\caption{Test results over three rolling origins (111 ATMs $\times$ 56 days $\times$ 3). Cost is newsvendor cost per unit of demand at $c_u/c_o=9$. SO is stock-out rate (target 10\%). Cov$_{80}$ is coverage of the 80\% interval. ZS = zero-shot, FT = fine-tuned. Best values in bold.}
 \label{tab:main}
-\input{tables/main_results.tex}
-\end{table*}
+\resizebox{\textwidth}{!}{\input{tables/main_results.tex}}
+\end{table}
 
-\begin{figure*}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.92\textwidth]{fig_horizon_cost.pdf}
-\caption{(a) Scaled error by horizon: Chronos-2 is best in the first week, LightGBM from week two (the spike is Christmas in origin 1). (b) Newsvendor cost as the stock-out penalty grows; rankings are stable across cost ratios.}
+\caption{(a) Scaled error by horizon: Chronos-2 leads week one; LightGBM from week two (spike = Christmas in origin~1). (b) Newsvendor cost vs.\ stock-out penalty; rankings stay stable.}
 \label{fig:horizon}
-\end{figure*}
+\end{figure}
 
-\textbf{Q1: is zero-shot good enough?} Table~\ref{tab:main}. Every
-zero-shot TSFM except Bolt-Tiny beats the local baselines; Chronos-Bolt-Base,
-which never saw NN5, reaches MASE 0.995 vs.\ 1.068 for AutoARIMA, and
-Chronos-2 with calendar covariates 0.862. Chronos-2 is also the most accurate
-\emph{one week ahead} ($h\le7$: 0.747 zero-shot, 0.743 fine-tuned, both with calendar, vs.\ 0.841 for LightGBM;
-Fig.~\ref{fig:horizon}a). Over 56 days, however, the tuned LightGBM is best
-(MASE 0.799, wQL 0.140, cost 0.438) and beats Chronos-2+calendar on 84\% of
-ATMs (bootstrap $\Delta$MASE $+0.063$, 95\% CI $[0.044,0.081]$). Its edge comes
-from explicit calendar and annual features: without them its MASE rises to
-0.964. Rankings by cost are stable for $c_u/c_o$ from 1 to 9
-(Fig.~\ref{fig:horizon}b). So zero-shot is good enough to replace classical
-local models and for short-horizon planning, but not to replace a tuned
-global model with calendar knowledge.
+Table~\ref{tab:main} answers whether zero-shot forecasting is sufficient.
+Except for Bolt-Tiny, every zero-shot TSFM beats the local statistical
+baselines. Chronos-Bolt-Base (never trained on NN5) reaches MASE 0.995 against
+1.068 for AutoARIMA; Chronos-2 with calendar covariates reaches 0.862. In the
+first week ($h\le 7$), Chronos-2 is best (MASE 0.747 zero-shot and 0.743
+fine-tuned with calendar covariates, against 0.841 for LightGBM;
+Figure~\ref{fig:horizon}a). Over 56 days, LightGBM is best overall (MASE
+0.799, wQL 0.140, cost 0.438) and beats Chronos-2 with calendar covariates on
+84\% of ATMs (bootstrap $\Delta$MASE $+0.063$, 95\% CI $[0.044,0.081]$).
+Without calendar features its MASE rises to 0.964. Cost rankings stay stable
+for $c_u/c_o$ from 1 to 9 (Figure~\ref{fig:horizon}b). Zero-shot forecasting
+is therefore good enough to replace classical local models and for
+short-horizon planning, but not to replace a tuned global model with calendar
+knowledge over eight weeks.
 
-\textbf{Q2: when does fine-tuning pay off?} On the validation window
-fine-tuning looked decisive (Chronos-2 0.844$\to$0.777, Bolt-Small
-0.856$\to$0.802, both below LightGBM's 0.810). On the test set it paid off for
-Chronos-Bolt: MASE 1.002$\to$0.958, better on 89\% of ATMs and at every
-horizon and origin. For Chronos-2 it did not: MASE 0.891$\to$0.918. The
-breakdown explains why: fine-tuned Chronos-2 is better on ordinary days
-(scaled error $-0.015$) and in origins 2 and 3, but much worse over Christmas
-($+0.40$). The validation window contains no holiday, so model selection
-rewarded adaptation to ordinary weeks at the cost of the pretrained model's
-handling of rare events. Fine-tuning with calendar covariates shows the same
-pattern (0.862$\to$0.887), and so do a 25-step run and LoRA (0.910; Christmas 2.35 vs.\ 2.05 zero-shot) (Table~\ref{tab:sig}). LoRA reaches the best validation score (0.775) at one sixth of the training cost, but it does not change the conclusion. Fine-tuning pays
-off when the pretrained model lacks domain skill (Bolt) and when the deployment
-period looks like the validation period; it is risky for a model that already
-handles rare events and when only one example of the event (one Christmas) is
-in the training history.
+On when fine-tuning pays off, validation looked promising (Chronos-2: 0.844 to
+0.777; Bolt-Small: 0.856 to 0.802), but the test set diverges. Fine-tuning
+helps Chronos-Bolt (MASE 1.002 to 0.958; better on 89\% of ATMs). For Chronos-2
+it does not (0.891 to 0.918): ordinary days improve while Christmas error rises
+by about 0.40. The validation window has no holiday, so step selection
+rewarded ordinary weeks and missed that loss. Calendar covariates, a 25-step
+run and LoRA show the same pattern (Table~\ref{tab:sig}). Fine-tuning helps
+when the pretrained model lacks domain skill; it is risky when rare-event
+skill already exists and validation never sees those events. A contamination
+check supports reading history rather than memorising the test period:
+Christmas error stays high with short context and falls only once Christmas
+1996 enters the context ($\ge$448 days).
 
-\textbf{Contamination probe.} If Chronos-2 had memorised NN5 it would forecast
-Christmas well from any context. It does not: with 28--224 days of context its
-Christmas scaled error is 2.8 (Bolt-Base: 2.7 at full context); only when the
-context contains Christmas 1996 ($\ge$448 days) does it drop to 2.05. The model
-reads last year's pattern from its context, which argues against memorisation,
-though it cannot exclude it.
-
-\begin{table}[t]
-\centering\scriptsize
-\setlength{\tabcolsep}{3pt}
-\caption{Paired bootstrap over ATMs of test MASE differences ($^{*}$: 95\% CI excludes 0).}
+\begin{table}[H]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{Paired bootstrap over ATMs of test MASE differences ($^{*}$: 95\% CI excludes zero).}
 \label{tab:sig}
-\resizebox{\columnwidth}{!}{\input{tables/significance_short.tex}}
+\input{tables/significance_short.tex}
 \end{table}
 
 \section{Error Analysis}
-Christmas dominates the error of every model (scaled error 1.36 for LightGBM,
-2.02 for Chronos-2+calendar, 2.72 for Bolt-Base vs.\ 0.72--0.79 on ordinary
-days); the 15--28-day bucket is the hardest for this reason. Bank-holiday
-neighbourhoods are the second weakness. Scale-free accuracy is uniform across
-ATM volume terciles (LightGBM MASE 0.78--0.81, Chronos-2 0.88--0.90); the worst
-ATMs combine low volume, high volatility and above-median missingness. TreeSHAP on LightGBM
-\citep{lundberg2020treeshap} ranks the four-week same-weekday mean, month,
-weekday, distance to a bank holiday and the 364-day lag highest, which confirms
-that calendar knowledge, not depth of the model, wins the long horizons.
+Christmas dominates error for every model (scaled error 1.36 for LightGBM,
+2.02 for Chronos-2 with calendar covariates, 2.72 for Bolt-Base, against about
+0.72--0.79 on ordinary days). Bank-holiday neighbourhoods are next. Accuracy
+is similar across ATM volume terciles; the weakest ATMs combine low volume,
+high volatility and more missing data. TreeSHAP on LightGBM
+\citep{lundberg2020treeshap} ranks same-weekday means and calendar features
+highest, showing that calendar knowledge---not model depth---drives
+long-horizon gains.
 
 \section{Responsible-AI Check}
-\textbf{Calibration.} The 0.9 quantiles of the zero-shot TSFMs are close to
-nominal (empirical 0.88--0.91); LightGBM under-covers (0.87; stock-out rate 12.7\%
-instead of 10\%) and its 80\% interval covers only 74\%. A bank adopting it
-should recalibrate the upper quantile, e.g.\ conformally.
-\textbf{Service parity.} Stock-outs should not fall disproportionately on
-some communities. Across ATM volume terciles the stock-out rate gap is at most
-3.2 percentage points for every model (0.8 for LightGBM), so no group is
-systematically under-served, although NN5 has no location data to test
-socio-economic fairness directly.
-\textbf{Robustness.} We perturbed the input history at each origin with a 14-day feed outage, a five-fold entry error and 10\% randomly missing days. The TSFMs lose only 1--6\% MASE under every fault, and fine-tuning makes them more robust. LightGBM loses 15.3\% under the outage and 22.2\% under the spike, because its key features are recent lags. Recent inputs must therefore be screened before it is used.
-\textbf{How could it fail, who would notice, what then?} The largest risk is a
-rare event absent from recent history (a holiday shift, a strike, a pandemic):
-the forecast under-loads, ATMs run dry and customers notice first; the cash
-operations team sees it as emergency replenishments. Mitigations: holiday
-overrides and calendar covariates, monitoring of daily stock-outs against the
-10\% target with automatic fallback to the conservative model, and censoring-aware
-retraining because stock-out days hide the true demand (C3).
+Cash loads use the 0.9 quantile, so calibration there matters. Zero-shot TSFMs
+are close to nominal (0.88--0.91). LightGBM under-covers (0.87; stock-out rate
+12.7\% instead of 10\%) and should be recalibrated before deployment. Across
+ATM volume terciles the stock-out-rate gap is at most 3.2 percentage points,
+so no volume group is systematically under-served. Under a 14-day outage, a
+five-fold entry spike or 10\% random missingness, TSFMs lose only 1--6\% MASE;
+LightGBM loses 15--22\% because it relies on recent lags. The main failure
+mode is a rare event missing from recent history: ATMs run dry, customers
+notice first and cash operations see emergency replenishments. Mitigations
+are holiday overrides, monitoring stock-outs against the 10\% target, and
+treating stock-out days as censored when retraining (C3).
 
 \section{Model Card}
-\begin{table}[h]
-\centering\scriptsize
+\begin{table}[H]
+\centering\footnotesize
 \caption{Model card \citep{mitchell2019modelcards} for the recommended system.}
 \label{tab:card}
-\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{1.45cm}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.2cm}X@{}}
 \toprule
-Intended use & Decision support for daily ATM cash loading and short-term liquidity planning; tuned LightGBM for 2--8 weeks ahead, zero-shot Chronos-2 (+calendar) for the first week or for new ATMs without history. Not for automated decisions without human review. \\
-Data & NN5: 111 UK ATMs, 1996--1998, daily withdrawals; zeros and gaps treated as censored demand. \\
-Metrics & Test MASE 0.799 / 0.862, wQL 0.140 / 0.149, stock-out cost 0.438 / 0.470 (LightGBM / Chronos-2+cal.). \\
-Limitations & 1990s UK data; one Christmas in training; daily-newsvendor proxy for replenishment cycles; LightGBM's upper quantile under-covers; Chronos-2 may have seen NN5 in pre-training. \\
-Ethics & Stock-outs hit customers who depend on cash (older, unbanked, rural); monitor stock-outs per ATM group; keep humans in the loop for holidays and events. \\
+\textbf{Intended use} & Decision support for ATM cash loading and short-term liquidity: LightGBM for 2--8 weeks; zero-shot Chronos-2 (+calendar) for week one or thin-history ATMs. Not for fully automated loading without review. \\
+\textbf{Data} & NN5: 111 UK ATMs, 1996--1998; zeros/gaps treated as censored demand. \\
+\textbf{Metrics} & MASE 0.799 / 0.862; wQL 0.140 / 0.149; stock-out cost 0.438 / 0.470 (LightGBM / Chronos-2+calendar). \\
+\textbf{Limitations} & 1990s UK data; one Christmas in training; daily newsvendor proxy; LightGBM under-coverage; possible Chronos-2 NN5 exposure. \\
+\textbf{Ethics} & Stock-outs hit cash-dependent customers hardest; monitor by ATM group; keep humans in the loop for holidays. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \section{Conclusion}
-Zero-shot TSFMs are a strong, cheap default that beats classical models and
-is within 0.004 MASE of the best model in the first week, but a tuned global GBM with calendar features remains
-the best and cheapest 8-week cash forecaster on NN5. Fine-tuning helped the
-model that lacked domain skill and hurt the one that already had it, because
-validation did not contain the rare event that mattered. Code, forecasts and
-tests are in the repository.
+Zero-shot TSFMs are a strong, cheap default that beat classical local models
+and nearly match the best one-week accuracy on NN5. Over eight weeks, tuned
+LightGBM with calendar features remains the most accurate and cheapest
+forecaster. Fine-tuning helps when the pretrained model is weak on the domain
+and hurts when validation omits the rare events that matter. Code, forecasts
+and leakage tests are in the repository.
 
-\textbf{Use of AI assistants.} An AI coding assistant (Claude) was used to
-write code, run experiments and draft this report; the author reviewed the
-design and every reported number and remains responsible for all claims.
-
-\bibliographystyle{IEEEtranN}
+\clearpage
+\bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
