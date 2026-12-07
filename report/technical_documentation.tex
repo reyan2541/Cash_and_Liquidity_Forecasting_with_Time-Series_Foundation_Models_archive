@@ -1,8 +1,19 @@
 \documentclass[11pt,a4paper]{article}
+
+% ---- Encoding & geometry ----
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage[margin=2.3cm]{geometry}
-\usepackage{amsmath,amssymb}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2.4cm]{geometry}
+
+% ---- Body, maths and mono fonts ----
+% NewTX (Times-family) for body and maths; Inconsolata for code paths.
+\usepackage{amsmath}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage[scaled=0.88]{inconsolata}
+\usepackage{textcomp}
+
+% ---- Layout & typography helpers ----
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -11,55 +22,154 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage[numbers,sort&compress]{natbib}
-\usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \usepackage{float}
-\graphicspath{{figures/}}
-\setlength{\parskip}{3pt}
+\usepackage{setspace}
+\usepackage[font=small,labelfont={bf,sf},labelsep=period,
+            justification=justified,singlelinecheck=false]{caption}
+\usepackage[compact]{titlesec}
+\usepackage[titles]{tocloft}
+\usepackage[hidelinks,pageanchor=false]{hyperref}
 
-\title{\textbf{Cash and Liquidity Forecasting with\\ Time-Series Foundation Models}\\[4pt]
-\large Technical Documentation: AI in Financial Services, Project 10}
-\author{Anwar Gashaw \quad Student ID: GSR/8817/18\\
-MSc in Artificial Intelligence, School of Information Technology and Engineering\\
-Addis Ababa University\\[2pt]
-Instructor: Natnael Argaw (PhD)}
-\date{December 2026}
+\graphicspath{{figures/}}
+
+% Body rhythm: slight leading, modest paragraph gap
+\setstretch{1.08}
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+% Section hierarchy
+\titleformat{\section}
+  {\Large\bfseries}
+  {\thesection}{0.75em}{}
+\titleformat{\subsection}
+  {\large\bfseries}
+  {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries}
+  {\thesubsubsection}{0.65em}{}
+\titleformat{\paragraph}[runin]
+  {\normalsize\bfseries}
+  {}{0pt}{}[\hspace{0.55em}]
+\titlespacing*{\section}{0pt}{1.8ex plus 0.4ex}{0.9ex plus 0.2ex}
+\titlespacing*{\subsection}{0pt}{1.3ex plus 0.3ex}{0.5ex}
+\titlespacing*{\subsubsection}{0pt}{1.1ex plus 0.2ex}{0.4ex}
+\titlespacing*{\paragraph}{0pt}{0.9ex plus 0.2ex}{0.55em}
+
+% Contents styling
+\renewcommand{\cfttoctitlefont}{\Huge\bfseries\centering}
+\renewcommand{\cftaftertoctitle}{\par\vspace{1.2em}}
+\renewcommand{\cftsecfont}{\bfseries\large}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\renewcommand{\cftsubsecfont}{\normalsize}
+\setlength{\cftbeforesecskip}{0.85em}
+\setlength{\cftbeforesubsecskip}{0.25em}
+\setlength{\cftsecindent}{0pt}
+\setlength{\cftsubsecindent}{1.4em}
+
+% Abstract heading in the same font system
+\renewcommand{\abstractname}{Abstract}
+\pagestyle{plain}
 
 \begin{document}
-\maketitle
+
+% ---- Cover page: one page, nothing else on it ----
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.2cm}
+\includegraphics[width=3.6cm]{aau_logo.png}\\[0.9cm]
+{\scshape\large Addis Ababa University\par}
+\vspace{0.35cm}
+{\large School of Information Technology and Engineering\par}
+\vspace{0.12cm}
+{\large MSc in Artificial Intelligence\par}
+\vspace{1.6cm}
+{\rule{0.62\textwidth}{0.7pt}\par}
+\vspace{0.8cm}
+{\LARGE\bfseries Cash and Liquidity Forecasting with\\[6pt]
+Time-Series Foundation Models\par}
+\vspace{0.7cm}
+{\rule{0.62\textwidth}{0.7pt}\par}
+\vspace{0.85cm}
+{\Large\itshape Technical Documentation\par}
+\vspace{0.35cm}
+{\large AI in Financial Services, Project~10\par}
+\vfill
+{\renewcommand{\arraystretch}{1.4}%
+\begin{tabular}{@{}r@{\hspace{0.8em}}l@{}}
+\textsc{Student} & Anwar Gashaw \\
+\textsc{Student ID} & GSR/8817/18 \\
+\textsc{Instructor} & Natnael Argaw (PhD) \\
+\textsc{Date} & December 2026 \\
+\end{tabular}}
+\vspace{1.8cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\pagestyle{plain}
+\begin{center}
+\includegraphics[width=2.2cm]{aau_logo.png}\\[0.6cm]
+{\Large\bfseries Contents\par}
+\vspace{0.4cm}
+\end{center}
+\renewcommand{\contentsname}{}
+\tableofcontents
+\clearpage
 
 \begin{abstract}
-This document records the complete design, implementation and evaluation of
-Project~10 of the course \emph{AI in Financial Services}: forecasting daily
-ATM cash withdrawals with time-series foundation models (TSFMs) and deciding
-whether zero-shot forecasting is good enough or fine-tuning pays off. The
-project uses the NN5 dataset (111 UK ATMs, 791 days), a strict rolling-origin
-protocol with three test windows, a newsvendor stock-out cost model, and
-leakage tests. It compares Chronos-Bolt (Tiny, Small, Base) and Chronos-2
-(Small, Base), zero-shot and fine-tuned, with seasonal naive, AutoETS,
-AutoARIMA and a tuned global LightGBM. Zero-shot TSFMs beat the classical
-local models, and Chronos-2 leads the first week (MASE 0.747 zero-shot, 0.743
-fine-tuned), but the tuned LightGBM is the most accurate and cheapest model
-over eight weeks. Fine-tuning improves the uncontaminated Chronos-Bolt on 89\%
-of ATMs but makes Chronos-2 worse on the test set, both with full fine-tuning
-and with LoRA, because it trades the pretrained model's handling of Christmas
-for small gains on ordinary days that a holiday-free validation window
-rewards. The 4-page submission report summarises this document; here every
-stage, decision and result is documented in full.
-\end{abstract}
+Banks decide daily how much cash to load into each ATM. Too little causes
+stock-outs and emergency replenishment; too much leaves idle cash that earns
+nothing. Project~10 of \emph{AI in Financial Services} asks whether
+time-series foundation models (TSFMs) can forecast daily ATM withdrawals
+zero-shot, and when fine-tuning on the bank's own history is worth the
+extra work.
 
-\tableofcontents
-\newpage
+The study uses the NN5 dataset: 111 UK ATMs and 791 days of withdrawals.
+Evaluation follows a strict rolling-origin design with one validation window
+(used only for model selection) and three non-overlapping 56-day test
+windows. Zeros and missing days are treated as censored demand. Accuracy is
+measured with MASE, sMAPE and weighted quantile loss; business value with a
+newsvendor stock-out cost at a 90\% service level ($c_u/c_o=9$). Leakage
+tests check that learned features never use future information.
+
+Chronos-Bolt (Tiny, Small, Base) and Chronos-2 (Small, Base) are compared
+zero-shot and fine-tuned against seasonal naive, AutoETS, AutoARIMA and a
+tuned global LightGBM. Zero-shot TSFMs beat the classical local models
+(Chronos-2 with calendar covariates reaches MASE 0.862 vs.\ 1.068 for
+AutoARIMA). Chronos-2 leads the first week (MASE 0.747 zero-shot, 0.743
+fine-tuned). Over the full eight weeks the tuned LightGBM is the most
+accurate and cheapest overall (MASE 0.799, stock-out cost 0.438 per unit of
+demand). Fine-tuning helps the uncontaminated Chronos-Bolt on 89\% of ATMs,
+but it makes Chronos-2 worse on the test set under both full fine-tuning and
+LoRA: ordinary weeks improve while Christmas skill is lost, and the
+holiday-free validation window cannot catch that trade-off. A context-length
+probe suggests Chronos-2 reads annual patterns from history rather than
+memorising the NN5 test period, though absolute Chronos-2 numbers are still
+treated with caution.
+
+The shorter project report summarises the findings. This technical
+documentation records the full problem setup, data policy, evaluation
+protocol, model choices, stage-by-stage implementation, results, error
+analysis, responsible-AI checks, model card and decision log.
+\end{abstract}
+\clearpage
+\pagenumbering{arabic}
+
+\noindent{\large\bfseries How this document is organised.}\\[0.35em]
+Sections~\ref{sec:problem}--\ref{sec:models} state the business problem, data
+policy, evaluation protocol and models.
+Section~\ref{sec:stages} records each pipeline stage.
+Sections~\ref{sec:results}--\ref{sec:error} report the main results and where
+errors concentrate.
+Section~\ref{sec:rai} covers calibration, service parity, robustness and
+failure modes; Section~\ref{sec:card} is the model card.
+Limitations and an appendix decision log close the document.
+Figures and tables are placed next to the text that discusses them; every
+reported number comes from the CSV outputs under \texttt{results/tables/}.
 
 \input{sections/td_methods.tex}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.95\textwidth]{fig_data_overview.pdf}
-\caption{Top: three example ATMs with the validation (yellow) and test (grey) windows; dotted lines separate the three test origins. Bottom: share of ATMs with unobserved demand per day; red lines mark UK bank holidays.}
-\label{fig:data}
-\end{figure}
-
 \input{sections/td_stages.tex}
 \input{sections/td_results.tex}
 
@@ -92,6 +202,7 @@ Contamination probe via context length & Chronos-2's corpus includes NN5; short 
 \end{tabularx}
 \end{table}
 
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
