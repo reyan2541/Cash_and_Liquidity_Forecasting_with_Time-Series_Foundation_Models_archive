@@ -1029,12 +1029,6 @@ Instructor: Natnael Argaw (PhD).
 
 **Job of finance.** Payments (positioning cash where customers need it), linked to Risk & insurance (liquidity).
 Course task map: *signals and forecasting* → time-series foundation models.
-
-**Reproducibility.** Fixed seeds (42), pinned versions, and every forecast behind every number is stored in the
-repository; `run_all.ps1` re-runs the full pipeline on a CPU.
-
-**Use of AI assistants.** An AI coding assistant (Claude, Anthropic) was used to write code, run the experiments
-and draft the documentation. The author reviewed the design and is responsible for all code and claims.
 """)
     with b:
         st.markdown("**The six challenges (C1–C6) and how this project answers them**")
