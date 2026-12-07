@@ -3,82 +3,79 @@
 % ---------------------------------------------------------------------------
 \section{Results}\label{sec:results}
 \subsection{Main comparison (Q1)}
-Table~\ref{tab:main} reports all metrics over the three test origins
-(111 ATMs $\times$ 56 days $\times$ 3 origins, unobserved days excluded).
+Table~\ref{tab:main} puts every model side by side on the three test origins
+(111 ATMs $\times$ 56 days $\times$ 3 origins; unobserved days left out).
 
-\begin{table*}[t]
+\begin{table}[H]
 \centering\footnotesize
 \caption{Test results over three rolling origins. Cost: newsvendor cost per unit of demand at $c_u/c_o=9$; SO: stock-out rate in \% (target 10\%); Cov$_{80}$: empirical coverage of the 80\% interval in \%. ZS = zero-shot, FT = fine-tuned. Best value per column in bold.}
 \label{tab:main}
 \input{tables/main_results.tex}
-\end{table*}
+\end{table}
 
-\paragraph{Zero-shot versus classical models.} Every zero-shot TSFM except
-the 9M-parameter Bolt-Tiny beats the local statistical baselines. The
-uncontaminated Chronos-Bolt-Base reaches MASE 0.995 against 1.068 for
-AutoARIMA, the best local model; Chronos-2 reaches 0.891 and, with calendar
-covariates, 0.862. Accuracy increases with model size within each family
-(Bolt: Tiny 1.196, Small 1.002, Base 0.995; Chronos-2: Small 0.922, Base
-0.891).
+\paragraph{Zero-shot versus classical models.} Apart from the 9M Bolt-Tiny,
+every zero-shot TSFM beats the local statistical baselines. Chronos-Bolt-Base,
+which never saw NN5 in training, lands at MASE 0.995; AutoARIMA, the best
+local model, is at 1.068. Chronos-2 is at 0.891, or 0.862 once calendar
+covariates are added. Bigger models do better inside each family (Bolt: Tiny
+1.196, Small 1.002, Base 0.995; Chronos-2: Small 0.922, Base 0.891).
 
-\paragraph{Zero-shot versus the tuned global GBM.} The tuned LightGBM is the
-most accurate and cheapest model overall: MASE 0.799, sMAPE 19.6\%, wQL 0.140
-and a stock-out cost of 0.438 per unit of demand, against 0.862 / 20.7\% /
-0.149 / 0.470 for the best TSFM. The paired bootstrap
-(Table~\ref{tab:sigfull}) shows that LightGBM beats Chronos-2 with calendar
-covariates on 84\% of ATMs ($\Delta$MASE $+0.063$, 95\% CI $[0.044,0.081]$).
-Its advantage depends on calendar knowledge: removing the calendar covariates
-raises its MASE to 0.964 (worse on all 111 ATMs).
+\paragraph{Zero-shot versus the tuned global GBM.} LightGBM still wins the
+overall race. MASE 0.799, sMAPE 19.6\%, wQL 0.140, stock-out cost 0.438 per
+unit of demand---against 0.862 / 20.7\% / 0.149 / 0.470 for the strongest
+TSFM. The paired bootstrap in Table~\ref{tab:sigfull} has LightGBM ahead of
+Chronos-2 with calendar covariates on 84\% of ATMs ($\Delta$MASE $+0.063$,
+95\% CI $[0.044,0.081]$). Take the calendar features away and that lead
+collapses: MASE rises to 0.964, worse on every ATM.
 
-\paragraph{By horizon.} Table~\ref{tab:horizon} and
-Figure~\ref{fig:horizon} show that the ranking depends on the horizon.
-For the first week, Chronos-2 with calendar covariates is the best model:
-MASE 0.747 zero-shot and 0.743 fine-tuned, against 0.841 for LightGBM. All Chronos-2 variants and even
-the fine-tuned Bolt beat LightGBM in this bucket. From the second week on,
-LightGBM leads, and the gap is largest in the 15--28-day bucket, which contains
-Christmas in the first origin.
+\paragraph{By horizon.} Rankings change with how far ahead you look
+(Table~\ref{tab:horizon}, Figure~\ref{fig:horizon}). In week one, Chronos-2
+with calendar covariates is ahead: MASE 0.747 zero-shot and 0.743
+fine-tuned, versus 0.841 for LightGBM. Every Chronos-2 variant, and even
+fine-tuned Bolt, beats LightGBM there. From week two onwards LightGBM takes
+over. The gap is widest in the 15--28-day bucket, which is where Christmas
+sits in the first origin.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Test MASE by horizon bucket (days ahead). Best per column in bold.}
 \label{tab:horizon}
 \input{tables/horizon_results.tex}
 \end{table}
 
-\begin{figure*}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{fig_horizon_cost.pdf}
 \caption{(a) Scaled absolute error by forecast horizon (7-day rolling mean over the three origins). (b) Newsvendor cost per unit of demand when loading the cost-optimal quantile, as a function of the stock-out to idle-cash cost ratio.}
 \label{fig:horizon}
-\end{figure*}
+\end{figure}
 
-\paragraph{Cost sensitivity.} The stock-out-cost ranking is stable across
-cost ratios from 1:1 (loading the median) to 9:1 (loading the 0.9 quantile):
-LightGBM is cheapest at every ratio, followed by Chronos-2 with calendar
-covariates and zero-shot Chronos-2 (Figure~\ref{fig:horizon}b,
-\texttt{tables/cost\_sensitivity.csv}). Better upper quantiles therefore
-translate directly into lower cash-management cost, as the identity
-$C(s,y)=(c_u+c_o)\rho_{\tau^\ast}(y-s)$ predicts.
+\paragraph{Cost sensitivity.} Changing the cost ratio from 1:1 (load the
+median) to 9:1 (load the 0.9 quantile) does not reshuffle the ranking.
+LightGBM is cheapest at every ratio, then Chronos-2 with calendar covariates,
+then plain zero-shot Chronos-2 (Figure~\ref{fig:horizon}b,
+\texttt{tables/cost\_sensitivity.csv}). Better upper quantiles really do
+show up as lower cash cost, which matches
+$C(s,y)=(c_u+c_o)\rho_{\tau^\ast}(y-s)$.
 
 \subsection{Fine-tuning (Q2)}
-\begin{figure*}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{fig_finetune_context.pdf}
 \caption{(a) Validation MASE during fine-tuning (phase 1, trained on data before 6 Oct 1997); dashed lines are the validation MASE of AutoETS and LightGBM. (b) Test MASE of zero-shot Chronos-2 as a function of the context length; dashed and dotted lines are AutoETS, LightGBM and fine-tuned Chronos-2.}
 \label{fig:ft}
-\end{figure*}
+\end{figure}
 
-\paragraph{Validation picture.} Figure~\ref{fig:ft}a shows the validation
-curves. Fine-tuning Chronos-2 with learning rate $10^{-5}$ reduced the
-validation MASE from 0.844 to 0.778 within 25 steps and to 0.777 at step 100,
-below LightGBM's validation MASE of 0.810. Chronos-Bolt-Small improved slowly
-at $10^{-5}$ (0.830 after 200 steps) and faster at $10^{-4}$ (0.802 at
-step 100). LoRA fine-tuning of Chronos-2 (rank 8, learning rate $10^{-4}$)
-reached the lowest validation MASE of all, 0.775, after only 25 steps, and
-then drifted slightly upwards (0.785 at step 150). On this evidence
-fine-tuning appeared to close the gap to LightGBM.
+\paragraph{Validation picture.} Figure~\ref{fig:ft}a is the validation
+story. Chronos-2 at learning rate $10^{-5}$ dropped from 0.844 to 0.778 in
+25 steps and to 0.777 at step 100---under LightGBM's 0.810. Bolt-Small moved
+slowly at $10^{-5}$ (0.830 after 200 steps) and faster at $10^{-4}$ (0.802 at
+step 100). LoRA on Chronos-2 (rank 8, learning rate $10^{-4}$) hit the best
+validation number of the lot, 0.775, after only 25 steps, then drifted up a
+little (0.785 at step 150). Looking only at validation, fine-tuning seemed
+to close the gap to LightGBM.
 
-\paragraph{Test picture.} The test results are mixed.
+\paragraph{Test picture.} On the test set the picture is messier.
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
 \item \textbf{Chronos-Bolt-Small:} fine-tuning pays off. MASE improves from
 1.002 to 0.958, wQL from 0.176 to 0.169 and cost from 0.593 to 0.569. It is
@@ -103,52 +100,49 @@ Constraining the update softens the forgetting of rare-event behaviour, but
 does not remove it.
 \end{itemize}
 
-\paragraph{Why?} The per-segment analysis (Section~\ref{sec:error}) is
-decisive. Fine-tuned Chronos-2 is \emph{better} than zero-shot on ordinary
-days (scaled error 0.733 vs.\ 0.748) and in the two test origins without
-Christmas (origin 2: 0.715 vs.\ 0.720; origin 3: 0.802 vs.\ 0.840), but much
-\emph{worse} over Christmas (2.450 vs.\ 2.053). The validation window
-(October--November) contains no bank holiday at all. Selecting the number of
-steps on it rewarded adaptation to ordinary weeks and was blind to the loss of
-the pretrained model's ability to read last year's Christmas from the context.
-The training history before the test contains a single Christmas, so the
-fine-tuning objective sees very few holiday windows. Chronos-Bolt, whose
-zero-shot Christmas handling was already poor (scaled error 2.77), had little
-to lose and gained everywhere.
+\paragraph{Why?} The segment breakdown in Section~\ref{sec:error} explains
+it. Fine-tuned Chronos-2 is \emph{better} than zero-shot on ordinary days
+(scaled error 0.733 vs.\ 0.748) and in the two origins without Christmas
+(origin 2: 0.715 vs.\ 0.720; origin 3: 0.802 vs.\ 0.840). Over Christmas it
+is much \emph{worse} (2.450 vs.\ 2.053). The validation window
+(October--November) has no bank holiday. Picking the step count there
+rewarded ordinary-week adaptation and never saw the Christmas skill
+disappear. The pre-test history also contains only one Christmas, so
+fine-tuning barely sees holiday windows. Bolt started with a weak Christmas
+forecast anyway (scaled error 2.77), so it had little to lose and improved
+almost everywhere.
 
-\paragraph{When does fine-tuning pay off?} On this evidence:
-(i) when the pretrained model lacks domain skill (Bolt), fine-tuning helps
-broadly and robustly;
-(ii) for a strong pretrained model, it helps on the regime represented in the
-training and validation data (ordinary weeks, a gain of about 2\% in scaled
-error) but can damage behaviour on rare events;
-(iii) the per-ATM gain of fine-tuned Bolt is larger for ATMs where zero-shot
-was worse (Spearman $\rho=0.34$, $p<0.001$) and smaller for ATMs with more
-missing data ($\rho=-0.26$, $p=0.005$);
-(iv) fine-tuning costs 4 (LoRA) to 25 CPU-minutes, so its operational cost is small;
-the real cost is the need for a validation design that contains the events
-that matter (for example a rolling validation over a full year).
+\paragraph{When does fine-tuning pay off?} From these runs:
+(i) if the pretrained model is weak on the domain (Bolt), fine-tuning helps
+across the board;
+(ii) if the pretrained model is already strong, fine-tuning helps on the
+regime that training and validation actually cover (ordinary weeks, roughly
+a 2\% drop in scaled error) but can damage rare-event behaviour;
+(iii) Bolt's per-ATM gain is larger where zero-shot was worse (Spearman
+$\rho=0.34$, $p<0.001$) and smaller where missingness is higher
+($\rho=-0.26$, $p=0.005$);
+(iv) wall-clock cost is modest---4 CPU-minutes for LoRA, about 25 for full
+fine-tuning. The expensive part is getting a validation design that includes
+the events you care about, for example a year-long rolling validation.
 
 \subsection{How much history does zero-shot need? A contamination probe}\label{sec:contam}
-Figure~\ref{fig:ft}b shows that zero-shot accuracy depends strongly on the
-context length: MASE falls from 1.200 with 28 days of context to 1.076 with
-224 days and 0.916 with 448 days, and reaches 0.891 with the full history. The
-jump between 224 and 448 days coincides with the context starting to include
-Christmas 1996. This experiment doubles as a contamination probe. Chronos-2's
-pre-training corpus contains the NN5 collection, so it could in principle have
-memorised the test period. A memorising model would forecast Christmas 1997
-well from any context; instead, its Christmas scaled error is 2.80--2.84 for
-contexts of 28--224 days and drops to 2.05 only when the previous Christmas is
-in the context. Chronos-Bolt-Base, which certainly never saw NN5, behaves the
-same way (Christmas error 2.72 with full context). The model reads the annual
-pattern from its context rather than recalling the test data. This argues
-against memorisation but cannot rule out a subtler benefit from having seen
-the series during pre-training; we therefore treat Chronos-2's absolute
-numbers with caution and base the zero-shot conclusion primarily on
-Chronos-Bolt.
+Figure~\ref{fig:ft}b shows how much context Chronos-2 needs. MASE falls from
+1.200 with 28 days, to 1.076 with 224, to 0.916 with 448, and to 0.891 with
+the full history. The jump from 224 to 448 lines up with Christmas 1996
+entering the context. That is also a contamination check. Chronos-2's
+pre-training corpus includes the NN5 collection, so in principle it could
+have memorised the test period. A memorising model should forecast Christmas
+1997 well from any context length. It does not: Christmas scaled error stays
+around 2.80--2.84 for 28--224 days of context and only drops to 2.05 once the
+previous Christmas is visible. Chronos-Bolt-Base, which never saw NN5, looks
+similar (Christmas error 2.72 with full context). So the model is reading the
+annual pattern from context, not recalling the test slice. That argues
+against memorisation, though a subtler pre-training benefit cannot be ruled
+out. I treat Chronos-2's absolute numbers cautiously and lean on Chronos-Bolt
+for the clean zero-shot claim.
 
 \subsection{Statistical significance}
-\begin{table}[h]
+\begin{table}[H]
 \centering\scriptsize
 \setlength{\tabcolsep}{3pt}
 \caption{Paired bootstrap over ATMs (5{,}000 resamples) of the difference in test MASE (model minus reference). $^{*}$: 95\% CI excludes zero. Last column: share of ATMs on which the model is better.}
@@ -157,66 +151,64 @@ Chronos-Bolt.
 \end{table}
 
 \section{Error Analysis}\label{sec:error}
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Mean scaled absolute error by calendar segment of the target day (test origins). Days: 142 normal, 9 within one day of a bank holiday, 17 in the Christmas period.}
 \label{tab:segment}
 \input{tables/errors_by_segment.tex}
 \end{table}
-\paragraph{Calendar.} Table~\ref{tab:segment} shows that Christmas dominates
-the error of every model: from about 0.72--0.80 on ordinary days to 1.36
-(LightGBM), 2.02 (Chronos-2 with calendar covariates) and 2.7 or more
-(Chronos-Bolt, local models). LightGBM's explicit holiday and annual features
-make it by far the best Christmas forecaster. Bank-holiday neighbourhoods are
-the second weakness.
+\paragraph{Calendar.} Christmas is where every model struggles
+(Table~\ref{tab:segment}). Ordinary days sit around 0.72--0.80 scaled error;
+Christmas jumps to 1.36 for LightGBM, 2.02 for Chronos-2 with calendar
+covariates, and 2.7 or worse for Bolt and the local models. LightGBM's
+holiday and annual features make it clearly the best Christmas forecaster.
+Days near bank holidays are the next weak spot.
 
-\paragraph{ATM groups.} Scale-free accuracy is broadly uniform across ATM
-volume terciles (LightGBM MASE 0.81, 0.78 and 0.81 for the low, middle and
-high tercile; zero-shot Chronos-2 0.88, 0.90 and 0.90), so no volume group is
-systematically forecast worse (	exttt{tables/errors\_by\_atm\_group.csv}).
-The ten worst ATMs for LightGBM (\texttt{tables/worst\_atms.csv})
-combine low volume, high relative volatility and above-median missingness:
-erratic, sparsely observed machines remain hard for every model.
+\paragraph{ATM groups.} On a scale-free basis the volume terciles look
+similar (LightGBM MASE 0.81 / 0.78 / 0.81; zero-shot Chronos-2 0.88 / 0.90 /
+0.90), so no volume band is systematically worse
+(\texttt{tables/errors\_by\_atm\_group.csv}). LightGBM's ten worst ATMs
+(\texttt{tables/worst\_atms.csv}) tend to be low-volume, noisy and missing
+more than average---the awkward machines that every model finds hard.
 
-\paragraph{Explainability (C5).} TreeSHAP values of the median LightGBM model
-\citep{lundberg2020treeshap} at the first test origin rank the mean of the
-last four same-weekday values first, followed by month, day of week, distance
-to the nearest bank holiday and the value 364 days earlier
-(\texttt{tables/shap\_lightgbm.csv}). The model's long-horizon advantage comes
-from calendar knowledge rather than model depth, which is also the
-explanation a treasury analyst would find credible. For the TSFMs, which
-cannot be explained feature by feature, we rely on calibration diagrams,
-segment errors and the context-length experiment as behavioural explanations.
+\paragraph{Explainability (C5).} TreeSHAP on the median LightGBM at the
+first test origin \citep{lundberg2020treeshap} puts the mean of the last four
+same-weekday values first, then month, day of week, distance to the nearest
+bank holiday, and the value from 364 days earlier
+(\texttt{tables/shap\_lightgbm.csv}). The long-horizon edge is calendar
+knowledge, not tree depth---the kind of story a treasury analyst can buy.
+TSFMs do not give feature-level attributions, so for them I lean on
+calibration plots, segment errors and the context-length experiment.
 
 \section{Responsible-AI Check}\label{sec:rai}
 \subsection{Calibration}
-\begin{figure*}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{fig_example_calibration.pdf}
 \caption{(a) The ATM with the largest gain from fine-tuning, over the first test origin (Christmas 1997): actuals, AutoETS, zero-shot and fine-tuned Chronos-2 medians and the 80\% interval of the fine-tuned model. (b) Calibration: empirical $\Pr(y\le\hat q^{(\tau)})$ against the nominal level $\tau$ (diagonal = perfect).}
 \label{fig:calib}
-\end{figure*}
-The cash-loading decision uses the 0.9 quantile, so its calibration matters
-more than any point metric. The zero-shot TSFMs are close to nominal at the
-0.9 level (empirical 0.88--0.91, Figure~\ref{fig:calib}b). LightGBM
-under-covers: only 87.3\% of demands fall below its 0.9 quantile (stock-out
-rate 12.7\% instead of 10\%) and its 80\% interval covers 74\%. A bank adopting
-LightGBM should recalibrate its upper quantile, for example with conformal
-prediction on a rolling calibration window. Fine-tuned Bolt shows a similar
-under-coverage (0.874), whereas the quantiles of fine-tuned Chronos-2 are
-shifted upward (empirical 0.55 at the median, 0.90 at the 0.9 level).
+\end{figure}
+Cash loads use the 0.9 quantile, so that level's calibration matters more
+than a point metric. Zero-shot TSFMs sit close to nominal at 0.9 (empirical
+0.88--0.91, Figure~\ref{fig:calib}b). LightGBM under-covers: only 87.3\% of
+demands fall below its 0.9 quantile (stock-out rate 12.7\% instead of 10\%),
+and the 80\% interval covers 74\%. A bank that adopted LightGBM would want to
+recalibrate the upper quantile---for example with conformal prediction on a
+rolling window. Fine-tuned Bolt under-covers in a similar way (0.874).
+Fine-tuned Chronos-2 shifts upward (0.55 at the median, 0.90 at the 0.9
+level).
 
 \subsection{Service parity across ATM groups}
-Stock-outs fall on the customers of a particular machine; if a model
-systematically under-loads one kind of ATM, those communities bear the cost.
-NN5 has no location or demographic data, so we use ATM volume as the available
-proxy (low-volume machines are often in less central locations).
-Table~\ref{tab:parity} shows that the stock-out rate at the 0.9 quantile
-differs by at most 3.2 percentage points across volume terciles for any model
-(0.8 for LightGBM). No group is systematically under-served, although
-LightGBM's under-coverage affects all groups equally.
+A stock-out hits the people who use that machine. If a model under-loads one
+kind of ATM more than others, those customers pay the price. NN5 has no
+location or demographic fields, so ATM volume is the proxy I have
+(low-volume machines are often less central). Table~\ref{tab:parity} shows
+stock-out rates at the 0.9 quantile differing by at most 3.2 percentage
+points across volume terciles for any model (0.8 for LightGBM). Nothing looks
+systematically under-served, though LightGBM's under-coverage hits every
+group.
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Stock-out rate (\%) at the 0.9 quantile by ATM volume tercile, and the largest gap between terciles in percentage points.}
 \label{tab:parity}
@@ -224,7 +216,7 @@ LightGBM's under-coverage affects all groups equally.
 \end{table}
 
 \subsection{Robustness to data faults}
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Test MASE with clean inputs and relative change when the history at each origin is perturbed: last 14 days missing (outage), one day in the last week recorded five times too high (entry error), 10\% of history days missing at random.}
 \label{tab:robust}
@@ -233,7 +225,7 @@ LightGBM's under-coverage affects all groups equally.
 \input{sections/td_robustness_text.tex}
 
 \subsection{Latency and cost (C6)}
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Wall-clock cost on an idle 8-core CPU (no GPU): one 56-day quantile forecast for all 111 ATMs (median of three runs) and one-off training or fine-tuning time.}
 \label{tab:timing}
@@ -268,7 +260,7 @@ reporting segment-level metrics, not only averages.
 \end{description}
 
 \section{Model Card}\label{sec:card}
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \caption{Model card \citep{mitchell2019modelcards}.}
 \label{tab:modelcard}
@@ -288,29 +280,14 @@ Ethical considerations & Stock-outs hurt the customers who depend most on cash (
 
 \section{Limitations and Future Work}
 \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
-\item One dataset, one country, one period; the result should be confirmed on
-a contemporary ATM network, ideally with replenishment logs.
-\item The validation design (a single holiday-free window) is itself the main
-lesson: a rolling validation over a full year, or holiday-stratified
-validation, should be used to select fine-tuning steps.
-\item LoRA with holiday-aware validation or holiday-oversampled training, multivariate forecasting across ATMs with Chronos-2's
-group attention, and conformal recalibration of LightGBM were not explored
-for lack of compute time.
-\item A replenishment-cycle simulation (multi-day loads, CIT costs) would give
-a more realistic money figure than the daily newsvendor.
+\item Everything here is one dataset, one country, one period. A modern ATM
+network with real replenishment logs would be the right next check.
+\item The validation design---one holiday-free window---is itself the main
+lesson. Fine-tuning steps should be chosen with a year-long rolling
+validation, or at least one that is stratified by holidays.
+\item I did not try LoRA with holiday-aware validation, holiday-oversampled
+training, multivariate forecasts across ATMs with Chronos-2 group attention,
+or conformal recalibration of LightGBM. Compute time ran out.
+\item A multi-day replenishment simulation with CIT costs would give a more
+honest money figure than the daily newsvendor used here.
 \end{itemize}
-
-\section{Reproducibility}
-All code is in the repository; \texttt{run\_all.ps1} re-runs every stage.
-Seeds are fixed (42) for Python, NumPy, PyTorch, LightGBM and all samplers;
-package versions are pinned in \texttt{requirements.txt}. All forecasts behind
-the reported numbers are stored in \texttt{results/forecasts/}, so the tables
-and figures can be regenerated without retraining
-(\texttt{scripts/06}--\texttt{10}). CPU fine-tuning is deterministic up to
-floating-point non-associativity in multi-threaded kernels.
-
-\section{Use of AI Assistants}
-An AI coding assistant (Claude, Anthropic) was used to write code, run the
-experiments and draft this documentation. The author defined the project,
-reviewed the design decisions, checked every reported number against the
-stored outputs and remains responsible for all code and claims.
