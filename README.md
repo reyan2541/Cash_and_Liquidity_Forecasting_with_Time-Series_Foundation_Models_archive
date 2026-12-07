@@ -158,17 +158,6 @@ latexmk -pdf slides.tex
 - **No random splits are used anywhere.**
 - **Missing demand is excluded from scoring.** Zeros and missing values are treated as unobserved (censored) demand and never scored.
 
-## Reproducibility
-
-- Every random seed is fixed in `src/config.py` (`SEED = 42`): Python, NumPy, PyTorch, LightGBM (`deterministic=True`), the fine-tuning samplers and the bootstrap.
-- Package versions are pinned in `requirements.txt`.
-- All forecasts behind the reported numbers are stored in `results/forecasts/`. `scripts/06`–`09` regenerate every table and figure from them without retraining.
-- CPU fine-tuning is deterministic up to floating-point non-associativity in multi-threaded PyTorch kernels, so re-runs can differ in the third decimal of MASE.
-
-## Use of AI assistants
-
-The code, experiments and documentation were produced with the help of an AI coding assistant (Claude). The student reviewed the design, checked every reported number against the stored outputs, and remains responsible for all code and claims. See Section "Use of AI assistants" in the report.
-
 ## License and data
 
 - **Code:** MIT.
