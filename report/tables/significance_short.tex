@@ -1,0 +1,14 @@
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Model & vs. & $\Delta$MASE [95\% CI] & Better \\
+\midrule
+Chronos-Bolt-Base ZS & AutoARIMA & -0.073$^{*}$ [-0.095, -0.053] & 74\% \\
+Chronos-2 ZS + calendar & LightGBM (tuned) & +0.063$^{*}$ [+0.044, +0.081] & 16\% \\
+LightGBM (tuned) & LightGBM, no calendar & -0.166$^{*}$ [-0.178, -0.154] & 100\% \\
+Chronos-Bolt-Small FT & Chronos-Bolt-Small ZS & -0.044$^{*}$ [-0.053, -0.035] & 89\% \\
+Chronos-2 FT & Chronos-2 ZS & +0.027$^{*}$ [+0.018, +0.035] & 29\% \\
+Chronos-2 FT, 25 steps & Chronos-2 ZS & +0.031$^{*}$ [+0.022, +0.040] & 27\% \\
+Chronos-2 FT (LoRA) & Chronos-2 ZS & +0.019$^{*}$ [+0.012, +0.026] & 30\% \\
+Chronos-2 FT + calendar & Chronos-2 ZS + calendar & +0.025$^{*}$ [+0.015, +0.035] & 28\% \\
+\bottomrule
+\end{tabular}

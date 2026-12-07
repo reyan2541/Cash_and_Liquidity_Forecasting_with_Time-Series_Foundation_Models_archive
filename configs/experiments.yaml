@@ -1,0 +1,73 @@
+# All experiment settings used for the reported results.
+# The authoritative values live in src/config.py and the script arguments
+# (run_all.ps1); this file documents them in one place.
+
+seed: 42
+
+data:
+  source: huggingface://autogluon/chronos_datasets/nn5/train-00000-of-00001.parquet
+  series: 111
+  days: 791                 # 1996-03-18 .. 1998-05-17
+  missing_policy: "NaN and zero = unobserved (censored) demand; excluded from metrics"
+  imputation_for_classical_models: "median of previous 4 same-weekday values (causal)"
+
+protocol:
+  horizon: 56
+  season: 7
+  validation_cutoff: 567    # forecast 1997-10-06 .. 1997-11-30
+  test_cutoffs: [623, 679, 735]
+  learned_models_frozen_at: 623
+  horizon_buckets: ["1-7", "8-14", "15-28", "29-56"]
+  quantiles: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+
+cost_model:
+  stockout_cost_cu: 9
+  idle_cash_cost_co: 1
+  service_quantile: 0.9
+  sensitivity_ratios: [1, 1.5, 2.33, 4, 9]
+
+baselines:
+  seasonal_naive: {season_length: 7}
+  auto_ets: {season_length: 7, refit: every_origin}
+  auto_arima: {season_length: 7, refit: every_origin}
+  lightgbm:
+    objective: quantile (one model per quantile)
+    features: 31            # lags 1-14, same-weekday, rolling stats, lag-364, horizon, calendar
+    origin_step_days: 5
+    learning_rate: 0.1
+    grid: {num_leaves: [31, 127], min_data_in_leaf: [100, 500]}
+    early_stopping_patience: 50
+    selected: {num_leaves: 31, min_data_in_leaf: 500, rounds: 251}
+
+zero_shot:
+  models: [chronos-bolt-tiny, chronos-bolt-small, chronos-bolt-base, chronos-2-small, chronos-2]
+  chronos2_context_ablation: [28, 56, 112, 224, 448, all]
+  bolt_context_probe: [28, 112]
+  covariates: [is_holiday, holiday_dist, xmas_period, month_end]
+
+fine_tuning:
+  chronos2_full:
+    lr: 1.0e-5
+    batch: 32
+    context: 512
+    tuned_steps_grid: [0, 25, 50, 75, 100, 125, 150]
+    selected_steps: 100
+  chronos2_full_calendar:
+    lr: 1.0e-5
+    batch: 32
+    context: 512
+    selected_steps: 100     # same configuration as chronos2_full (not separately tuned)
+  chronos2_lora:
+    lr: 1.0e-4
+    rank: 8
+    alpha: 16
+    target_modules: [self_attention.q, self_attention.k, self_attention.v, self_attention.o, output_patch_embedding.output_layer]
+    trainable_share: 0.010   # 1.2M of 120.7M parameters
+    tuned_steps_grid: [0, 25, 50, 75, 100, 125, 150]
+    selected_steps: 25
+  chronos_bolt_small:
+    lr_grid: [1.0e-5, 1.0e-4]
+    batch: 32
+    max_context: 512
+    tuned_steps_grid: [0, 25, 50, 75, 100, 125, 150, 175, 200]
+    selected: {lr: 1.0e-4, steps: 100}

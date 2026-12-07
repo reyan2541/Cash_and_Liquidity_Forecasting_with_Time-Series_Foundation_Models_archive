@@ -1,0 +1,6 @@
+seasonal_naive_val: (1, 111, 56, 9) in 12.7s
+seasonal_naive: (3, 111, 56, 9) in 29.8s
+ets_val: (1, 111, 56, 9) in 28.0s
+ets: (3, 111, 56, 9) in 98.9s
+arima_val: (1, 111, 56, 9) in 419.0s
+arima: (3, 111, 56, 9) in 2198.2s

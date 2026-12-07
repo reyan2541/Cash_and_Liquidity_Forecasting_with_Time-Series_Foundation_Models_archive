@@ -1,0 +1,97 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{float}
+\graphicspath{{figures/}}
+\setlength{\parskip}{3pt}
+
+\title{\textbf{Cash and Liquidity Forecasting with\\ Time-Series Foundation Models}\\[4pt]
+\large Technical Documentation: AI in Financial Services, Project 10}
+\author{Anwar Gashaw \quad Student ID: GSR/8817/18\\
+MSc in Artificial Intelligence, School of Information Technology and Engineering\\
+Addis Ababa University\\[2pt]
+Instructor: Natnael Argaw (PhD)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This document records the complete design, implementation and evaluation of
+Project~10 of the course \emph{AI in Financial Services}: forecasting daily
+ATM cash withdrawals with time-series foundation models (TSFMs) and deciding
+whether zero-shot forecasting is good enough or fine-tuning pays off. The
+project uses the NN5 dataset (111 UK ATMs, 791 days), a strict rolling-origin
+protocol with three test windows, a newsvendor stock-out cost model, and
+leakage tests. It compares Chronos-Bolt (Tiny, Small, Base) and Chronos-2
+(Small, Base), zero-shot and fine-tuned, with seasonal naive, AutoETS,
+AutoARIMA and a tuned global LightGBM. Zero-shot TSFMs beat the classical
+local models, and Chronos-2 leads the first week (MASE 0.747 zero-shot, 0.743
+fine-tuned), but the tuned LightGBM is the most accurate and cheapest model
+over eight weeks. Fine-tuning improves the uncontaminated Chronos-Bolt on 89\%
+of ATMs but makes Chronos-2 worse on the test set, both with full fine-tuning
+and with LoRA, because it trades the pretrained model's handling of Christmas
+for small gains on ordinary days that a holiday-free validation window
+rewards. The 4-page submission report summarises this document; here every
+stage, decision and result is documented in full.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+\input{sections/td_methods.tex}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_data_overview.pdf}
+\caption{Top: three example ATMs with the validation (yellow) and test (grey) windows; dotted lines separate the three test origins. Bottom: share of ATMs with unobserved demand per day; red lines mark UK bank holidays.}
+\label{fig:data}
+\end{figure}
+
+\input{sections/td_stages.tex}
+\input{sections/td_results.tex}
+
+\appendix
+\section{Decision Log}\label{app:decisions}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}X@{}}
+\toprule
+Decision & Justification \\
+\midrule
+NN5 with the 791-day series (incl.\ competition test period) & Gives three non-overlapping 56-day test windows covering Christmas, Easter and spring; the project card names NN5. \\
+Zeros treated as missing (censored) & Zeros cluster on bank holidays; an empty or closed ATM records zero although demand existed (C3). \\
+Causal same-weekday imputation & Preserves the weekly cycle and provably uses no future values (tested). \\
+Horizon 56 days, season 7 & NN5 competition standard; weekly seasonality dominates. \\
+Three test origins, one validation origin & Forward-in-time evaluation as required; validation used only for selection. \\
+Learned models frozen at the first test origin & Mimics deployment and prevents test-period information entering training. \\
+Quantile forecasts on a common 9-level grid & Chronos-Bolt's native grid; enables wQL, calibration and the newsvendor decision. \\
+Newsvendor with $c_u/c_o=9$ plus sensitivity & Turns accuracy into a cash-management cost; 90\% service level is a common operating target; sensitivity guards against the arbitrary choice. \\
+Global direct LightGBM with calendar and lag-364 features & The strongest classical ML family for retail-type series (M5); a fair, well-tuned baseline. \\
+Leaner LightGBM training (origins every 5 days, lr 0.1) & The first configuration did not finish in reasonable CPU time; validation MASE of the leaner model (0.810) is close to that of the full grid. \\
+Chronos-Bolt and Chronos-2 & Chronos is named on the card; Bolt is uncontaminated on NN5, Chronos-2 is the state of the art and supports covariates. \\
+Custom fine-tuning loop for Bolt & The library offers \texttt{fit} only for Chronos-2; Bolt's forward pass already returns the masked quantile loss. \\
+Fine-tuning steps from validation curves & Leakage-free model selection; re-fine-tuning from pretrained weights on all pre-test data. \\
+Learning rate grid for Bolt ($10^{-5}$, $10^{-4}$) & At $10^{-5}$ Bolt barely moved; selecting the learning rate on validation is legitimate. \\
+LoRA at learning rate $10^{-4}$, rank 8 (library default) & Tests whether a parameter-efficient update avoids the damage of full fine-tuning; LoRA needs a larger learning rate than full fine-tuning. Selected step: 25 (validation 0.775). \\
+Paired bootstrap over ATMs & ATMs are the independent units; forecast errors within an ATM are autocorrelated. \\
+Contamination probe via context length & Chronos-2's corpus includes NN5; short contexts reveal whether the model recalls or reads the annual pattern. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

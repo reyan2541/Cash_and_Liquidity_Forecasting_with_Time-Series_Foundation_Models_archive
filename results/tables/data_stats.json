@@ -1,0 +1,21 @@
+{
+  "n_series": 111,
+  "n_days": 791,
+  "start": "1996-03-18",
+  "end": "1998-05-17",
+  "nan_cells": 1677,
+  "zero_cells": 419,
+  "missing_pct_total": 2.39,
+  "mean_daily_withdrawal": 18.536,
+  "median_series_mean": 18.15,
+  "cv_between_series_means": 0.287,
+  "dow_profile": {
+    "Mon": 0.775,
+    "Tue": 0.818,
+    "Wed": 1.056,
+    "Thu": 1.486,
+    "Fri": 1.315,
+    "Sat": 0.698,
+    "Sun": 0.834
+  }
+}

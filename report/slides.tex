@@ -1,0 +1,106 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{default}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+\usepackage{booktabs}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\title{Is Zero-Shot Good Enough?\\Cash and Liquidity Forecasting with Time-Series Foundation Models}
+\subtitle{AI in Financial Services, Project 10}
+\author{Anwar Gashaw\\{\small ID: GSR/8817/18}}
+\institute{MSc in AI, Addis Ababa University \quad Instructor: Natnael Argaw (PhD)}
+\date{7 December 2026}
+
+\begin{document}
+\begin{frame}
+\titlepage
+\end{frame}
+
+\begin{frame}{The problem: how much cash goes into each ATM?}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{itemize}
+\item \textbf{Job of finance:} \emph{Payments} (cash where customers need it), linked to \emph{Risk} (liquidity).
+\item \textbf{Too little} $\Rightarrow$ stock-out, lost fees, emergency cash-in-transit run.
+\item \textbf{Too much} $\Rightarrow$ idle cash, insurance, opportunity cost.
+\item Optimal load = the $\tau^\ast = \frac{c_u}{c_u+c_o}$ quantile (newsvendor). We use $c_u/c_o = 9$, so $\tau^\ast = 0.9$.
+\item \textbf{Question:} is a zero-shot foundation model good enough, and when does fine-tuning pay off?
+\end{itemize}
+\column{0.5\textwidth}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+C1 & Imbalance \& asymmetric costs: quantiles, cost metric\\
+C2 & Drift \& adversaries: holidays, rolling origins\\
+C3 & Delayed \& biased labels: censored demand\\
+C4 & Low signal-to-noise: tuned baselines, bootstrap\\
+C5 & Explainability \& fairness: SHAP, parity\\
+C6 & Latency, scale \& privacy: CPU latency\\
+\bottomrule
+\end{tabular}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Data and protocol}
+\centering
+\includegraphics[width=0.78\textwidth]{fig_data_overview.pdf}\\[2pt]
+\small NN5: 111 UK ATMs, 791 days. Validation window (model selection only), then 3 test windows of 56 days.
+Learned models are frozen at 1 Dec 1997. Leakage tests pass.
+\end{frame}
+
+\begin{frame}{Results (3 test windows, 111 ATMs)}
+\centering\tiny
+\resizebox{0.95\textwidth}{!}{\input{tables/main_results.tex}}
+\vspace{4pt}
+\small
+\begin{itemize}
+\item Zero-shot TSFMs beat ETS and ARIMA; \textbf{tuned LightGBM is best overall} (MASE 0.799, lowest stock-out cost).
+\item Chronos-2 is \textbf{best in week 1} (MASE 0.747 zero-shot, 0.743 fine-tuned, vs.\ 0.841).
+\end{itemize}
+\end{frame}
+
+\begin{frame}{When does fine-tuning pay off?}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\includegraphics[width=\textwidth]{fig_finetune_context.pdf}
+\column{0.45\textwidth}
+\small
+\begin{itemize}
+\item Validation: FT looked decisive (Chronos-2 0.844$\to$0.777).
+\item Test: \textbf{Bolt FT pays off} (1.002$\to$0.958, 89\% of ATMs).
+\item \textbf{Chronos-2 FT does not} (0.891$\to$0.918): better on normal days, much worse at Christmas.
+\item LoRA (1\% of weights, 4 min): 0.910, same pattern, softer damage.
+\item The validation window had no holiday $\Rightarrow$ selection rewarded forgetting rare events.
+\item Zero-shot needs $\geq$ 1 year of context to see last Christmas, which argues against memorisation.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Responsible AI: how could it fail?}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\includegraphics[width=\textwidth]{fig_example_calibration.pdf}
+\column{0.5\textwidth}
+\small
+\begin{itemize}
+\item \textbf{Calibration:} zero-shot 0.9 quantiles are on target; LightGBM under-covers (12.7\% stock-outs).
+\item \textbf{Parity:} stock-out gap across ATM volume groups $\le$ 3.2 pp.
+\item \textbf{Failure:} rare event not in history $\Rightarrow$ ATMs run dry. Customers notice first, then cash operations.
+\item \textbf{Mitigation:} holiday overrides, stock-out monitoring with fallback, human review.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Take-aways and live demo}
+\begin{itemize}
+\item Zero-shot is good enough to replace classical models and for the first week.
+\item A tuned GBM with calendar features is still the best 8-week cash forecaster.
+\item Fine-tuning helps a model that lacks domain skill; it can hurt one that has it.
+\item Negative results reported honestly; everything is reproducible (\texttt{run\_all.ps1}).
+\end{itemize}
+\vspace{6pt}
+\textbf{Demo:} \texttt{python scripts/demo.py --atm NN5-042 --origin 1 --ratio 9}\\
+\small A one-week cash-loading plan for one ATM from four models, with the realised cost.
+\end{frame}
+\end{document}

@@ -1,0 +1,11 @@
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights:  22%|##2       | 32/143 [00:00<00:00, 283.08it/s]Loading weights:  43%|####2     | 61/143 [00:00<00:00, 233.88it/s]Loading weights:  77%|#######6  | 110/143 [00:00<00:00, 322.85it/s]Loading weights: 100%|##########| 143/143 [00:00<00:00, 393.87it/s]
+  step    0 val MASE 0.8559 wQL 0.1463 (0s)
+  step   25 val MASE 0.8598 wQL 0.1468 (129s)
+  step   50 val MASE 0.8419 wQL 0.1444 (249s)
+  step   75 val MASE 0.8179 wQL 0.1409 (372s)
+  step  100 val MASE 0.8021 wQL 0.1383 (493s)
+  step  125 val MASE 0.8187 wQL 0.1411 (600s)
+  step  150 val MASE 0.8139 wQL 0.1393 (729s)
+  step  175 val MASE 0.8093 wQL 0.1386 (854s)
+  step  200 val MASE 0.8114 wQL 0.1387 (985s)
+best step 100 val MASE 0.8021

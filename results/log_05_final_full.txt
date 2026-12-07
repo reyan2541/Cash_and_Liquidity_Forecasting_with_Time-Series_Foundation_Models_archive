@@ -1,0 +1,6 @@
+[final] chronos2_full_lr1e-05: 111 series, cutoff=623
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:   9%|9         | 16/170 [00:00<00:01, 130.09it/s]Loading weights:  19%|#8        | 32/170 [00:00<00:00, 140.86it/s]Loading weights:  28%|##7       | 47/170 [00:00<00:00, 130.34it/s]Loading weights:  36%|###6      | 62/170 [00:00<00:00, 108.51it/s]Loading weights:  44%|####3     | 74/170 [00:00<00:00, 105.76it/s]Loading weights:  50%|#####     | 85/170 [00:00<00:00, 100.50it/s]Loading weights:  56%|#####6    | 96/170 [00:00<00:00, 97.02it/s] Loading weights: 100%|##########| 170/170 [00:00<00:00, 176.53it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  3.04it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  3.04it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.73it/s]Writing model shards: 100%|##########| 1/1 [00:00<00:00,  2.73it/s]
+saved chronos2_ft: train 1519s, infer 83.5s

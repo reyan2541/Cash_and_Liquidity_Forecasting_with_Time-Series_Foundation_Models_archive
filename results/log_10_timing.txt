@@ -1,0 +1,30 @@
+seasonal_naive 24.631622700000662
+ets 50.83873289999974
+arima 351.0559947999991
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights:  13%|#3        | 19/143 [00:00<00:00, 187.82it/s]Loading weights: 100%|##########| 143/143 [00:00<00:00, 965.72it/s]
+chronos_bolt_small_zs 1.6008278000008431
+Loading weights:   0%|          | 0/269 [00:00<?, ?it/s]Loading weights:   7%|6         | 18/269 [00:00<00:02, 87.67it/s]Loading weights:  14%|#4        | 39/269 [00:00<00:01, 134.05it/s]Loading weights:  26%|##5       | 69/269 [00:00<00:01, 187.32it/s]Loading weights:  33%|###3      | 90/269 [00:00<00:01, 153.36it/s]Loading weights:  40%|####      | 108/269 [00:00<00:01, 141.23it/s]Loading weights: 100%|##########| 269/269 [00:00<00:00, 356.71it/s]
+chronos_bolt_base_zs 6.482361500000479
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:   4%|4         | 7/170 [00:00<00:02, 60.18it/s]Loading weights:  16%|#5        | 27/170 [00:00<00:01, 114.26it/s]Loading weights:  23%|##2       | 39/170 [00:00<00:01, 113.86it/s]Loading weights:  39%|###8      | 66/170 [00:00<00:00, 155.49it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 351.28it/s]
+chronos2_zs 9.695638099999996
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:   9%|8         | 15/170 [00:00<00:01, 128.83it/s]Loading weights:  21%|##        | 35/170 [00:00<00:00, 155.23it/s]Loading weights:  30%|###       | 51/170 [00:00<00:00, 141.85it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 463.69it/s]
+chronos2_zs_cov 51.92824920000021
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights:  20%|#9        | 28/143 [00:00<00:00, 257.40it/s]Loading weights:  49%|####8     | 70/143 [00:00<00:00, 331.99it/s]Loading weights: 100%|##########| 143/143 [00:00<00:00, 621.56it/s]
+chronos_bolt_small_ft 1.9123527000010654
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:   9%|9         | 16/170 [00:00<00:01, 128.00it/s]Loading weights:  17%|#7        | 29/170 [00:00<00:01, 102.53it/s]Loading weights:  26%|##5       | 44/170 [00:00<00:01, 117.63it/s]Loading weights:  47%|####7     | 80/170 [00:00<00:00, 195.33it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 328.88it/s]
+chronos2_ft 10.373790100000406
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:  11%|#         | 18/170 [00:00<00:01, 128.00it/s]Loading weights:  22%|##1       | 37/170 [00:00<00:00, 158.52it/s]Loading weights:  32%|###1      | 54/170 [00:00<00:00, 157.98it/s]Loading weights:  46%|####6     | 79/170 [00:00<00:00, 167.58it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 326.85it/s]
+chronos2_ft_cov 51.258662500000355
+                model  infer_s_all                   label  ms_per_atm  train_s_once
+       seasonal_naive       24.632          Seasonal naive     221.907           NaN
+                  ets       50.839                 AutoETS     458.007           NaN
+                arima      351.056               AutoARIMA    3162.667           NaN
+             lightgbm        0.442        LightGBM (tuned)       3.982       226.478
+chronos_bolt_small_zs        1.601   Chronos-Bolt-Small ZS      14.422           NaN
+ chronos_bolt_base_zs        6.482    Chronos-Bolt-Base ZS      58.400           NaN
+          chronos2_zs        9.696            Chronos-2 ZS      87.348           NaN
+      chronos2_zs_cov       51.928 Chronos-2 ZS + calendar     467.822           NaN
+chronos_bolt_small_ft        1.912   Chronos-Bolt-Small FT      17.228       481.831
+          chronos2_ft       10.374            Chronos-2 FT      93.458      1519.177
+      chronos2_ft_cov       51.259 Chronos-2 FT + calendar     461.790      1386.186

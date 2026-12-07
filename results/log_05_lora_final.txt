@@ -1,0 +1,4 @@
+[final] chronos2_lora_lr0.0001: 111 series, cutoff=623
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 5434.40it/s]
+saved chronos2_ft_lora: train 248s, infer 81.0s

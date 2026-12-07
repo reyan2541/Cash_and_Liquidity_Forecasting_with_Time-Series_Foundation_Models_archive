@@ -1,0 +1,104 @@
+% ---------------------------------------------------------------------------
+% Technical documentation: stage-by-stage implementation record
+% ---------------------------------------------------------------------------
+\section{Implementation Record, Stage by Stage}\label{sec:stages}
+Each pipeline stage is one script in \texttt{scripts/}; all stages share the
+library code in \texttt{src/} and write their outputs to \texttt{results/}.
+For every stage we state its objective, method, implementation, validation,
+outputs and contribution to the project goal.
+
+\subsection{Stage 1: Data acquisition and profiling (\texttt{01\_prepare\_data.py})}
+\textbf{Objective.} Obtain NN5 reproducibly and understand its structure,
+gaps and seasonality before modelling.
+\textbf{Method.} Scripted download from the Hugging Face Hub; profile of
+missing and zero cells per evaluation window; weekday profile.
+\textbf{Implementation.} \texttt{src/data.py} (\texttt{download},
+\texttt{load}, \texttt{impute\_causal}, \texttt{calendar\_features}).
+\textbf{Validation.} 111 series of equal length 791; dates 1996-03-18 to
+1998-05-17; 1{,}677 NaN and 419 zero cells (2.39\%); zeros cluster on bank
+holidays, which supports treating them as censored demand.
+\textbf{Outputs.} \texttt{tables/data\_windows.*}, \texttt{tables/data\_stats.json},
+Figure~\ref{fig:data}.
+\textbf{Contribution.} Establishes the missing-data policy (C3) and the strong
+weekly cycle (Thursday demand is 1.49$\times$ the series mean, Saturday
+0.70$\times$) that every model must capture.
+
+\subsection{Stage 2: Classical baselines (\texttt{02\_baselines.py})}
+\textbf{Objective.} Provide honest, standard local baselines.
+\textbf{Method.} Seasonal naive, AutoETS and AutoARIMA (season 7) refitted at
+every origin on the causally imputed history; intervals mapped to the nine
+quantile levels.
+\textbf{Implementation.} \texttt{src/baselines.py} on statsforecast; the script
+is guarded by \texttt{if \_\_name\_\_ == "\_\_main\_\_"} because statsforecast
+uses process-based parallelism (spawn) on Windows.
+\textbf{Validation.} Forecast arrays of shape $3\times111\times56\times9$,
+non-negative and non-crossing; validation MASE 1.315 (seasonal naive), 1.016
+(AutoETS), 0.936 (AutoARIMA).
+\textbf{Outputs.} \texttt{forecasts/\{seasonal\_naive,ets,arima\}[\_val].npz}.
+\textbf{Contribution.} The reference point any sophisticated model must beat (C4).
+
+\subsection{Stage 3: Tuned global LightGBM (\texttt{03\_lightgbm.py})}
+\textbf{Objective.} A strong machine-learning baseline that, unlike the local
+models, learns across ATMs and uses calendar knowledge.
+\textbf{Method.} Direct multi-horizon quantile regression with 31 scale-free
+features; grid search on the validation window; re-training at the first test
+origin; ablation without calendar covariates.
+\textbf{Implementation.} \texttt{src/gbm.py}. A first version sampling origins
+every 3 days with learning rate 0.05 and up to 2{,}000 rounds was too slow on
+CPU (no configuration finished within 35 CPU-minutes); it was replaced by
+origins every 5 days, learning rate 0.1, at most 1{,}000 rounds with patience 50.
+\textbf{Validation.} Validation MASE over the grid ranged from 0.810 to 0.820;
+the selected configuration (31 leaves, minimum leaf size 500, 251 rounds)
+reached 0.810. Without calendar covariates the best validation MASE was 0.830.
+A leakage test suite (\texttt{tests/test\_leakage.py}) verifies that features,
+training targets and imputation are unchanged when every value at or after the
+origin is replaced by random numbers. All six tests pass.
+\textbf{Outputs.} \texttt{forecasts/lightgbm*.npz}, \texttt{models/lightgbm\_q*.txt},
+\texttt{tables/tuning\_*.csv}, \texttt{tables/shap\_lightgbm.csv}.
+\textbf{Contribution.} The ``well-tuned baseline'' demanded by the assignment;
+it turned out to be the model to beat.
+
+\subsection{Stage 4: Zero-shot foundation models (\texttt{04\_chronos\_zeroshot.py})}
+\textbf{Objective.} Measure how good forecasting is with no training on the
+bank's data (Q1).
+\textbf{Method.} Five pretrained checkpoints; context-length ablation for
+Chronos-2 (28 to 448 days and full history); calendar covariates for
+Chronos-2; short-context probe for Chronos-Bolt-Base.
+\textbf{Implementation.} \texttt{src/chronos\_models.py}; inputs keep
+\texttt{NaN}; outputs mapped to the common quantile grid.
+\textbf{Validation.} Each model's step-0 validation MASE in Stage 5
+reproduces its zero-shot validation score exactly (0.8439 for Chronos-2,
+0.8559 for Chronos-Bolt-Small), confirming that the fine-tuning harness starts
+from the pretrained weights.
+\textbf{Outputs.} \texttt{forecasts/chronos*\_zs*.npz}.
+\textbf{Contribution.} Answers Q1 and supplies the contamination probe
+(Section~\ref{sec:contam}).
+
+\subsection{Stage 5: Fine-tuning (\texttt{05\_chronos\_finetune.py}, \texttt{05b\_bolt\_finetune.py})}
+\textbf{Objective.} Measure whether adapting the TSFM to the bank's history
+pays off (Q2).
+\textbf{Method.} Two-phase protocol: validation curve on $y_{<567}$, then
+re-fine-tuning from the pretrained weights on $y_{<623}$ with the selected step
+count; Chronos-2 via the library \texttt{fit}, Chronos-Bolt via
+Algorithm~\ref{alg:bolt}.
+\textbf{Implementation.} A \texttt{TrainerCallback} evaluates the validation
+MASE of the model being trained every 25 steps.
+\textbf{Validation.} Chronos-2 (full, learning rate $10^{-5}$): validation
+MASE 0.844 at step 0, 0.778 at step 25, 0.777 at step 100 (selected), 0.789 at
+step 150. Chronos-Bolt-Small: at learning rate $10^{-5}$ the curve fell slowly
+to 0.830 after 200 steps; at $10^{-4}$ it reached 0.802 at step 100 (selected).
+Final training took 1{,}519\,s (Chronos-2, 100 steps) and 482\,s
+(Chronos-Bolt-Small, 100 steps) on the CPU.
+\textbf{Outputs.} \texttt{tables/ft\_curve\_*.csv}, \texttt{forecasts/*\_ft*.npz},
+\texttt{models/chronos*\_ft/}.
+\textbf{Contribution.} Answers Q2 (Section~\ref{sec:results}).
+
+\subsection{Stages 6 to 10: Evaluation, analysis and reporting}
+\texttt{06\_evaluate.py} computes all metrics, the horizon table, paired
+bootstrap intervals, cost sensitivity and calibration;
+\texttt{07\_error\_analysis.py} breaks errors down by calendar segment and ATM
+group and analyses the per-ATM fine-tuning gain; \texttt{08\_robustness.py}
+re-runs the models on perturbed histories; \texttt{09\_figures.py} draws the
+figures; \texttt{10\_timing.py} benchmarks latency on an idle machine. Every
+number in this document and in the report is read from the CSV files these
+scripts write.

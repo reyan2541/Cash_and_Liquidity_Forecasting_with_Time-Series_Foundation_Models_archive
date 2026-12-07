@@ -1,0 +1,14 @@
+# Tested with Python 3.10 on Windows 10 (CPU only, 8 cores, 8 GB RAM)
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+matplotlib==3.10.7
+scikit-learn==1.7.2
+statsforecast==2.1.1
+lightgbm==4.7.0
+torch==2.12.1
+transformers==5.20.2
+chronos-forecasting==2.3.2
+peft==0.21.3
+huggingface_hub==2.4.0
+pyarrow==21.0.0

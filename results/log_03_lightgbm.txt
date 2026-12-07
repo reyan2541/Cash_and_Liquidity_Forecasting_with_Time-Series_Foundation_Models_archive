@@ -1,0 +1,14 @@
+[lightgbm] training rows (tuning): 509,949  features: 31
+  leaves=31 min_leaf=100 iters=228 val MASE=0.8196
+  leaves=31 min_leaf=500 iters=251 val MASE=0.8101
+  leaves=127 min_leaf=100 iters=141 val MASE=0.8200
+  leaves=127 min_leaf=500 iters=133 val MASE=0.8150
+  selected: {'num_leaves': 31, 'min_data_in_leaf': 500, 'best_iter': 251, 'val_mase': 0.8100983838621713}
+[lightgbm] train 226.5s infer 1.74s rows 577,107
+[lightgbm_nocal] training rows (tuning): 509,949  features: 25
+  leaves=31 min_leaf=100 iters=302 val MASE=0.8356
+  leaves=31 min_leaf=500 iters=242 val MASE=0.8372
+  leaves=127 min_leaf=100 iters=129 val MASE=0.8313
+  leaves=127 min_leaf=500 iters=186 val MASE=0.8297
+  selected: {'num_leaves': 127, 'min_data_in_leaf': 500, 'best_iter': 186, 'val_mase': 0.8297105520231844}
+[lightgbm_nocal] train 253.1s infer 2.62s rows 577,107

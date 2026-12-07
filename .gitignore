@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+# large model checkpoints (re-created by scripts/05*_finetune.py)
+models/chronos*/
+# LaTeX build files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.fls
+report/*.fdb_latexmk
+report/*.synctex.gz
+report/*.toc
+report/*.lof
+report/*.lot
+report/*.nav
+report/*.snm

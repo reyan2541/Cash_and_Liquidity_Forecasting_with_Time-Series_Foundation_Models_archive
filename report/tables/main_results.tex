@@ -1,0 +1,22 @@
+\begin{tabular}{llrrrrrr}
+\toprule
+Group & Model & MASE$\downarrow$ & sMAPE$\downarrow$ & wQL$\downarrow$ & Cov$_{80}$ & Cost$\downarrow$ & SO\% \\
+\midrule
+Baseline & Seasonal naive & 1.218 & 28.87 & 0.251 & 93.8 & 0.965 & \textbf{3.1} \\
+ & AutoETS & 1.088 & 25.08 & 0.189 & 82.0 & 0.623 & 10.3 \\
+ & AutoARIMA & 1.068 & 24.94 & 0.187 & 81.6 & 0.631 & 9.8 \\
+ & LightGBM (tuned) & \textbf{0.799} & \textbf{19.61} & \textbf{0.140} & 73.9 & \textbf{0.438} & 12.7 \\
+\midrule
+Zero-shot TSFM & Chronos-Bolt-Small ZS & 1.002 & 23.38 & 0.176 & 80.4 & 0.593 & 10.4 \\
+ & Chronos-Bolt-Base ZS & 0.995 & 23.21 & 0.175 & 82.9 & 0.592 & 8.8 \\
+\midrule
+Fine-tuned TSFM & Chronos-Bolt-Small FT & 0.958 & 22.33 & 0.169 & 75.8 & 0.569 & 12.6 \\
+\midrule
+Zero-shot TSFM & Chronos-2 ZS & 0.891 & 21.29 & 0.155 & 78.4 & 0.490 & 11.1 \\
+ & Chronos-2 ZS + calendar & 0.862 & 20.65 & 0.149 & 78.0 & 0.470 & 11.9 \\
+\midrule
+Fine-tuned TSFM & Chronos-2 FT & 0.918 & 21.62 & 0.160 & 76.8 & 0.517 & 9.7 \\
+ & Chronos-2 FT (LoRA) & 0.910 & 21.52 & 0.158 & 77.2 & 0.508 & 12.3 \\
+ & Chronos-2 FT + calendar & 0.887 & 21.00 & 0.154 & 77.9 & 0.490 & 9.6 \\
+\bottomrule
+\end{tabular}

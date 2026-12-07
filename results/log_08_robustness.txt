@@ -1,0 +1,18 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:   8%|8         | 14/170 [00:00<00:01, 123.89it/s]Loading weights:  22%|##2       | 38/170 [00:00<00:00, 185.52it/s]Loading weights:  42%|####1     | 71/170 [00:00<00:00, 245.48it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 431.58it/s]
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights:  10%|#         | 15/143 [00:00<00:00, 144.77it/s]Loading weights: 100%|##########| 143/143 [00:00<00:00, 823.17it/s]
+Loading weights:   0%|          | 0/143 [00:00<?, ?it/s]Loading weights:  19%|#8        | 27/143 [00:00<00:00, 246.88it/s]Loading weights: 100%|##########| 143/143 [00:00<00:00, 767.65it/s]
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:  11%|#1        | 19/170 [00:00<00:00, 171.08it/s]Loading weights:  22%|##1       | 37/170 [00:00<00:00, 162.50it/s]Loading weights:  45%|####4     | 76/170 [00:00<00:00, 249.42it/s]Loading weights:  60%|######    | 102/170 [00:00<00:00, 244.85it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 355.30it/s]
+clean: 341s
+outage14: 388s
+spike: 338s
+sparse10: 287s
+perturbation           clean  outage14  spike  sparse10  outage14_change_pct  spike_change_pct  sparse10_change_pct
+label                                                                                                              
+AutoETS                1.088     1.098  1.834     1.079                0.915            68.603               -0.790
+Chronos-2 FT           0.901     0.922  0.912     0.914                2.358             1.192                1.480
+Chronos-2 ZS           0.891     0.942  0.922     0.922                5.773             3.433                3.496
+Chronos-Bolt-Small FT  0.958     1.003  0.976     0.972                4.626             1.827                1.470
+Chronos-Bolt-Small ZS  1.002     1.039  1.018     1.034                3.653             1.581                3.122
+LightGBM (tuned)       0.808     0.931  0.987     0.812               15.286            22.203                0.588
+Seasonal naive         1.218     1.358  3.808     1.217               11.534           212.749               -0.049

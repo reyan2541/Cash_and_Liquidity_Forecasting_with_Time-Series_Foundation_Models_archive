@@ -1,0 +1,14 @@
+{
+  "lightgbm": {
+    "num_leaves": 31,
+    "min_data_in_leaf": 500,
+    "best_iter": 251,
+    "val_mase": 0.8100983838621713
+  },
+  "lightgbm_nocal": {
+    "num_leaves": 127,
+    "min_data_in_leaf": 500,
+    "best_iter": 186,
+    "val_mase": 0.8297105520231844
+  }
+}

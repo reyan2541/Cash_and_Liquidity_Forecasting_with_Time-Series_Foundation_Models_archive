@@ -1,0 +1,38 @@
+The clean column is recomputed inside the robustness script: the median
+forecast is used, and the saved checkpoints are reloaded rather than taken
+from the training session. It therefore differs slightly from
+Table~\ref{tab:main} (LightGBM 0.808 instead of 0.799; fine-tuned Chronos-2
+0.901 instead of 0.918). Each change is measured against that model's own
+clean run, so the comparison within the table is consistent.
+
+The foundation models are the most robust group. Their error rises by only
+1--6\% under every fault. Fine-tuning makes them more robust still:
+\begin{itemize}[itemsep=1pt]
+\item Chronos-2 under an outage: $+2.4\%$ fine-tuned against $+5.8\%$ zero-shot.
+\item Chronos-2 under 10\% missing days: $+1.5\%$ against $+3.5\%$.
+\end{itemize}
+
+LightGBM is the most accurate model on clean data but the most fragile to
+recent faults. A 14-day outage raises its MASE by 15.3\%, and a single
+five-fold entry error raises it by 22.2\%. The reason is that its strongest
+features are short lags and four-week same-weekday means
+(see the TreeSHAP analysis above). Imputation fills the outage with stale values, and
+the error feeds directly into these features.
+
+Under the outage, LightGBM (0.931) falls behind the zero-shot Chronos-2
+(0.942) by only about 0.01, and the fine-tuned Chronos-2 (0.922) overtakes it.
+
+The classical models react in two different ways:
+\begin{itemize}[itemsep=1pt]
+\item AutoETS barely notices missing data ($+0.9\%$ and $-0.8\%$), because
+imputation and exponential smoothing average the gap away. A spike, however,
+raises its error by 68.6\%.
+\item The seasonal naive model copies the spike forward one week, and its
+error rises by 212.7\%.
+\end{itemize}
+Random missing days hurt no model by more than 3.5\%.
+
+The operational lesson follows directly. Data-quality checks on the most
+recent two weeks matter more for LightGBM than for the foundation models. A
+deployment should either screen recent inputs for outliers and gaps, or switch
+to the foundation model when the recent feed is damaged.

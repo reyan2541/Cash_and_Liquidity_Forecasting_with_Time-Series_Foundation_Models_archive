@@ -1,0 +1,17 @@
+\begin{tabular}{lrrr}
+\toprule
+Model & Forecast, all ATMs (s) & ms per ATM & One-off training (s) \\
+\midrule
+Seasonal naive & 24.63 & 221.9 & -- \\
+AutoETS & 50.84 & 458.0 & -- \\
+AutoARIMA & 351.06 & 3162.7 & -- \\
+LightGBM (tuned) & 0.44 & 4.0 & 226 \\
+Chronos-Bolt-Small ZS & 1.60 & 14.4 & -- \\
+Chronos-Bolt-Base ZS & 6.48 & 58.4 & -- \\
+Chronos-2 ZS & 9.70 & 87.3 & -- \\
+Chronos-2 ZS + calendar & 51.93 & 467.8 & -- \\
+Chronos-Bolt-Small FT & 1.91 & 17.2 & 482 \\
+Chronos-2 FT & 10.37 & 93.5 & 1519 \\
+Chronos-2 FT + calendar & 51.26 & 461.8 & 1386 \\
+\bottomrule
+\end{tabular}

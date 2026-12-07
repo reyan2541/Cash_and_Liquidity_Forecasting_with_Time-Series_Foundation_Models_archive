@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrr}
+\toprule
+Model & Clean MASE & Outage 14d & Spike $\times$5 & 10\% missing \\
+\midrule
+AutoETS & 1.088 & +0.9\% & +68.6\% & -0.8\% \\
+Chronos-2 FT & 0.901 & +2.4\% & +1.2\% & +1.5\% \\
+Chronos-2 ZS & 0.891 & +5.8\% & +3.4\% & +3.5\% \\
+Chronos-Bolt-Small FT & 0.958 & +4.6\% & +1.8\% & +1.5\% \\
+Chronos-Bolt-Small ZS & 1.002 & +3.7\% & +1.6\% & +3.1\% \\
+LightGBM (tuned) & 0.808 & +15.3\% & +22.2\% & +0.6\% \\
+Seasonal naive & 1.218 & +11.5\% & +212.7\% & -0.0\% \\
+\bottomrule
+\end{tabular}

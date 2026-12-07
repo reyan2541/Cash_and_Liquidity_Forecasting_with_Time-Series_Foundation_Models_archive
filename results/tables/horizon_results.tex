@@ -1,0 +1,18 @@
+\begin{tabular}{lrrrr}
+\toprule
+Model & $h$=1-7 & $h$=8-14 & $h$=15-28 & $h$=29-56 \\
+\midrule
+Seasonal naive & 0.931 & 0.890 & 1.578 & 1.196 \\
+AutoETS & 0.863 & 0.809 & 1.438 & 1.043 \\
+AutoARIMA & 0.826 & 0.814 & 1.465 & 0.999 \\
+LightGBM (tuned) & 0.841 & \textbf{0.686} & \textbf{0.945} & \textbf{0.748} \\
+Chronos-Bolt-Small ZS & 0.821 & 0.794 & 1.424 & 0.893 \\
+Chronos-Bolt-Base ZS & 0.824 & 0.794 & 1.409 & 0.885 \\
+Chronos-Bolt-Small FT & 0.783 & 0.764 & 1.397 & 0.836 \\
+Chronos-2 ZS & 0.776 & 0.711 & 1.179 & 0.826 \\
+Chronos-2 ZS + calendar & 0.747 & 0.693 & 1.145 & 0.796 \\
+Chronos-2 FT & 0.761 & 0.703 & 1.319 & 0.815 \\
+Chronos-2 FT (LoRA) & 0.754 & 0.724 & 1.278 & 0.816 \\
+Chronos-2 FT + calendar & \textbf{0.743} & 0.700 & 1.221 & 0.807 \\
+\bottomrule
+\end{tabular}

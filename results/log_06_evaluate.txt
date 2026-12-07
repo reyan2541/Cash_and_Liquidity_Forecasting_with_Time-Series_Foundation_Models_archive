@@ -1,0 +1,103 @@
+                  label   MASE   sMAPE    wQL  cov80  stockout_cost  stockout_rate  idle_cash  MASE_o1  MASE_o2  MASE_o3   seconds
+         Seasonal naive 1.2175 28.8719 0.2514 0.9377         0.9648         0.0311     0.8802   1.7698   0.8634   1.0193   29.8402
+                AutoETS 1.0879 25.0822 0.1892 0.8203         0.6231         0.1027     0.3930   1.5380   0.8262   0.8995   98.9496
+              AutoARIMA 1.0684 24.9358 0.1874 0.8159         0.6315         0.0980     0.3807   1.4940   0.8373   0.8738 2198.2294
+       LightGBM (tuned) 0.7986 19.6129 0.1395 0.7392         0.4377         0.1270     0.2574   0.9208   0.6878   0.7872  228.2221
+  Chronos-Bolt-Small ZS 1.0023 23.3848 0.1760 0.8037         0.5934         0.1036     0.3447   1.4207   0.7311   0.8550   12.3286
+   Chronos-Bolt-Base ZS 0.9950 23.2101 0.1753 0.8292         0.5925         0.0879     0.3797   1.3933   0.7497   0.8420   49.6492
+  Chronos-Bolt-Small FT 0.9583 22.3283 0.1687 0.7576         0.5690         0.1264     0.2916   1.3634   0.7038   0.8078  492.7696
+           Chronos-2 ZS 0.8910 21.2922 0.1545 0.7843         0.4898         0.1107     0.3054   1.1131   0.7200   0.8400   65.8169
+Chronos-2 ZS + calendar 0.8617 20.6500 0.1490 0.7798         0.4700         0.1190     0.2748   1.1109   0.6990   0.7753  639.1895
+           Chronos-2 FT 0.9177 21.6172 0.1599 0.7681         0.5173         0.0973     0.3078   1.2356   0.7153   0.8023 1602.6321
+    Chronos-2 FT (LoRA) 0.9100 21.5186 0.1580 0.7720         0.5076         0.1229     0.2870   1.2068   0.7026   0.8206  329.0529
+Chronos-2 FT + calendar 0.8867 21.0042 0.1539 0.7793         0.4901         0.0964     0.3044   1.1578   0.7043   0.7982 1749.4330
+
+                             label   MASE   sMAPE    wQL  stockout_cost
+             LightGBM, no calendar 0.9645 22.5761 0.1697         0.5555
+              Chronos-Bolt-Tiny ZS 1.1955 28.0462 0.2034         0.6468
+                Chronos-2-Small ZS 0.9225 21.7573 0.1602         0.5132
+ Chronos-Bolt-Base ZS, context 28d 1.4032 31.9764 0.2458         0.9242
+Chronos-Bolt-Base ZS, context 112d 1.1928 27.3485 0.2117         0.7740
+            Chronos-2 FT, 25 steps 0.9221 21.6563 0.1605         0.5194
+         Chronos-2 ZS, context 28d 1.1998 27.6330 0.2169         0.8476
+         Chronos-2 ZS, context 56d 1.1521 26.7346 0.2050         0.7477
+        Chronos-2 ZS, context 112d 1.1132 26.2446 0.1932         0.6642
+        Chronos-2 ZS, context 224d 1.0760 25.2977 0.1867         0.6314
+        Chronos-2 ZS, context 448d 0.9160 21.9150 0.1585         0.5046
+
+validation
+                       model                              label  val_MASE  val_sMAPE  val_wQL
+             seasonal_naive                     Seasonal naive    1.3151    27.8842   0.2581
+                        ets                            AutoETS    1.0163    22.5422   0.1727
+                      arima                          AutoARIMA    0.9363    21.3782   0.1602
+                   lightgbm                   LightGBM (tuned)    0.8100    18.7255   0.1411
+      chronos_bolt_small_zs              Chronos-Bolt-Small ZS    0.8559    19.6919   0.1463
+       chronos_bolt_base_zs               Chronos-Bolt-Base ZS    0.8330    19.3713   0.1431
+                chronos2_zs                       Chronos-2 ZS    0.8439    19.6053   0.1456
+            chronos2_zs_cov            Chronos-2 ZS + calendar    0.8120    18.8032   0.1397
+             lightgbm_nocal              LightGBM, no calendar    0.8270    19.1537   0.1432
+       chronos_bolt_tiny_zs               Chronos-Bolt-Tiny ZS    1.0446    23.5199   0.1724
+          chronos2_small_zs                 Chronos-2-Small ZS    0.8136    18.8105   0.1408
+ chronos_bolt_base_zs_ctx28  Chronos-Bolt-Base ZS, context 28d    1.3387    29.4481   0.2289
+chronos_bolt_base_zs_ctx112 Chronos-Bolt-Base ZS, context 112d    1.0280    23.0788   0.1742
+          chronos2_zs_ctx28          Chronos-2 ZS, context 28d    1.1494    25.5522   0.2041
+          chronos2_zs_ctx56          Chronos-2 ZS, context 56d    0.9923    22.8159   0.1722
+         chronos2_zs_ctx112         Chronos-2 ZS, context 112d    0.9829    22.5230   0.1673
+         chronos2_zs_ctx224         Chronos-2 ZS, context 224d    0.9814    22.4127   0.1676
+         chronos2_zs_ctx448         Chronos-2 ZS, context 448d    0.8772    20.3558   0.1510
+
+best baseline: lightgbm
+                   model               reference   dMASE   ci_lo   ci_hi  share_atms_better  significant
+         Seasonal naive        LightGBM (tuned)  0.4189  0.3890  0.4492             0.0000         True
+                AutoETS        LightGBM (tuned)  0.2893  0.2666  0.3140             0.0000         True
+              AutoARIMA        LightGBM (tuned)  0.2697  0.2512  0.2888             0.0000         True
+  Chronos-Bolt-Small ZS        LightGBM (tuned)  0.2036  0.1812  0.2248             0.0450         True
+   Chronos-Bolt-Base ZS        LightGBM (tuned)  0.1964  0.1741  0.2170             0.0541         True
+  Chronos-Bolt-Small FT        LightGBM (tuned)  0.1597  0.1396  0.1785             0.0901         True
+           Chronos-2 ZS        LightGBM (tuned)  0.0924  0.0745  0.1092             0.1081         True
+Chronos-2 ZS + calendar        LightGBM (tuned)  0.0631  0.0442  0.0809             0.1622         True
+           Chronos-2 FT        LightGBM (tuned)  0.1191  0.1001  0.1375             0.0811         True
+    Chronos-2 FT (LoRA)        LightGBM (tuned)  0.1114  0.0930  0.1285             0.1081         True
+Chronos-2 FT + calendar        LightGBM (tuned)  0.0881  0.0683  0.1067             0.1532         True
+           Chronos-2 FT            Chronos-2 ZS  0.0267  0.0179  0.0353             0.2883         True
+Chronos-2 FT + calendar Chronos-2 ZS + calendar  0.0250  0.0150  0.0347             0.2793         True
+Chronos-2 ZS + calendar            Chronos-2 ZS -0.0293 -0.0375 -0.0207             0.7477         True
+Chronos-2 FT + calendar            Chronos-2 FT -0.0310 -0.0386 -0.0233             0.8018         True
+       LightGBM (tuned)   LightGBM, no calendar -0.1658 -0.1777 -0.1542             1.0000         True
+           Chronos-2 ZS    Chronos-Bolt-Base ZS -0.1040 -0.1150 -0.0920             0.9550         True
+  Chronos-Bolt-Small FT   Chronos-Bolt-Small ZS -0.0439 -0.0527 -0.0353             0.8919         True
+ Chronos-2 FT, 25 steps            Chronos-2 ZS  0.0310  0.0224  0.0399             0.2703         True
+    Chronos-2 FT (LoRA)            Chronos-2 ZS  0.0189  0.0125  0.0256             0.2973         True
+    Chronos-2 FT (LoRA)            Chronos-2 FT -0.0078 -0.0165  0.0009             0.5676        False
+   Chronos-Bolt-Base ZS               AutoARIMA -0.0734 -0.0949 -0.0528             0.7387         True
+Chronos-2 ZS + calendar               AutoARIMA -0.2066 -0.2265 -0.1875             1.0000         True
+
+cost sensitivity
+                          q=0.5 (cu/co=1)  q=0.6 (cu/co=1.5)  q=0.7 (cu/co=2.3)  q=0.8 (cu/co=4)  q=0.9 (cu/co=9)
+Seasonal naive                    0.2589             0.3411             0.4822           0.6758           0.9648
+AutoETS                           0.2309             0.2818             0.3474           0.4434           0.6231
+AutoARIMA                         0.2287             0.2825             0.3515           0.4498           0.6315
+LightGBM (tuned)                  0.1715             0.2080             0.2551           0.3191           0.4377
+Chronos-Bolt-Small ZS             0.2138             0.2620             0.3250           0.4172           0.5934
+Chronos-Bolt-Base ZS              0.2126             0.2616             0.3251           0.4174           0.5925
+Chronos-Bolt-Small FT             0.2046             0.2512             0.3121           0.4002           0.5690
+Chronos-2 ZS                      0.1912             0.2338             0.2873           0.3612           0.4898
+Chronos-2 ZS + calendar           0.1846             0.2253             0.2764           0.3472           0.4700
+Chronos-2 FT                      0.1964             0.2390             0.2939           0.3724           0.5173
+Chronos-2 FT (LoRA)               0.1947             0.2380             0.2927           0.3696           0.5076
+Chronos-2 FT + calendar           0.1903             0.2328             0.2855           0.3591           0.4901
+
+reliability
+                            0.1    0.2    0.3    0.4    0.5    0.6    0.7    0.8    0.9
+Seasonal naive           0.031  0.068  0.127  0.250  0.485  0.733  0.870  0.933  0.969
+AutoETS                  0.077  0.141  0.230  0.347  0.465  0.591  0.711  0.814  0.897
+AutoARIMA                0.086  0.162  0.271  0.398  0.521  0.637  0.738  0.829  0.902
+LightGBM (tuned)         0.134  0.238  0.323  0.404  0.499  0.591  0.683  0.783  0.873
+Chronos-Bolt-Small ZS    0.093  0.159  0.247  0.350  0.455  0.570  0.683  0.794  0.896
+Chronos-Bolt-Base ZS     0.083  0.154  0.246  0.356  0.473  0.593  0.699  0.808  0.912
+Chronos-Bolt-Small FT    0.116  0.200  0.286  0.375  0.476  0.572  0.673  0.771  0.874
+Chronos-2 ZS             0.105  0.202  0.303  0.402  0.497  0.591  0.681  0.780  0.889
+Chronos-2 ZS + calendar  0.101  0.206  0.308  0.405  0.497  0.586  0.675  0.771  0.881
+Chronos-2 FT             0.135  0.256  0.359  0.458  0.548  0.638  0.725  0.813  0.903
+Chronos-2 FT (LoRA)      0.105  0.200  0.301  0.395  0.484  0.576  0.666  0.766  0.877
+Chronos-2 FT + calendar  0.124  0.243  0.355  0.460  0.558  0.652  0.732  0.821  0.904

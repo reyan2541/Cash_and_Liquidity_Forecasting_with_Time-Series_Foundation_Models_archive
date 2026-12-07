@@ -1,0 +1,194 @@
+                  model  Normal day  Bank holiday +-1 day  Christmas (18 Dec-3 Jan)
+         Seasonal naive       0.997                 1.187                     3.079
+                AutoETS       0.890                 0.974                     2.808
+              AutoARIMA       0.867                 0.968                     2.799
+       LightGBM (tuned)       0.727                 0.866                     1.355
+   Chronos-Bolt-Base ZS       0.794                 0.918                     2.717
+           Chronos-2 ZS       0.748                 0.955                     2.053
+Chronos-2 ZS + calendar       0.722                 0.876                     2.018
+  Chronos-Bolt-Small ZS       0.795                 0.947                     2.766
+  Chronos-Bolt-Small FT       0.750                 0.916                     2.724
+           Chronos-2 FT       0.733                 0.942                     2.450
+    Chronos-2 FT (LoRA)       0.735                 0.953                     2.351
+Chronos-2 FT + calendar       0.725                 0.977                     2.189
+days per segment: {'Bank holiday +-1 day': 9, 'Christmas (18 Dec-3 Jan)': 17, 'Normal day': 142}
+
+stock-out rate (target 10%) by ATM volume tercile
+ group                      low    mid   high  max_gap_pp
+model                                                   
+AutoARIMA                 9.58  10.46   9.36        1.10
+AutoETS                  12.07   9.87   8.85        3.22
+Chronos-2 FT             10.08  10.30   8.80        1.49
+Chronos-2 FT (LoRA)      12.75  12.97  11.15        1.81
+Chronos-2 FT + calendar   9.53  10.66   8.72        1.93
+Chronos-2 ZS             11.34  11.50  10.37        1.13
+Chronos-2 ZS + calendar  12.48  12.74  10.47        2.27
+Chronos-Bolt-Base ZS      9.09   9.60   7.68        1.92
+Chronos-Bolt-Small FT    13.21  13.78  10.93        2.85
+Chronos-Bolt-Small ZS    10.78  11.57   8.74        2.83
+LightGBM (tuned)         12.28  12.75  13.07        0.78
+Seasonal naive            3.24   3.32   2.76        0.56
+
+MASE by volatility tercile
+ group                      low    mid   high
+model                                       
+AutoARIMA                1.111  1.070  1.024
+AutoETS                  1.139  1.084  1.041
+Chronos-2 FT             0.977  0.923  0.854
+Chronos-2 FT (LoRA)      0.966  0.911  0.853
+Chronos-2 FT + calendar  0.943  0.889  0.828
+Chronos-2 ZS             0.932  0.902  0.839
+Chronos-2 ZS + calendar  0.906  0.866  0.814
+Chronos-Bolt-Base ZS     1.075  1.001  0.910
+Chronos-Bolt-Small FT    1.038  0.954  0.883
+Chronos-Bolt-Small ZS    1.085  1.011  0.910
+LightGBM (tuned)         0.813  0.799  0.784
+Seasonal naive           1.291  1.191  1.170
+
+fine-tuning gain analysis
+ {
+  "chronos2_ft_vs_chronos2_zs": {
+    "mean_gain": -0.026702968808528193,
+    "share_improved": 0.2882882882882883,
+    "spearman_volume": [
+      -0.06746271145314221,
+      0.4817317666280764
+    ],
+    "spearman_volatility": [
+      0.23773410232681175,
+      0.011989216617581431
+    ],
+    "spearman_missing": [
+      0.1569545062332628,
+      0.0999466220665107
+    ],
+    "spearman_zs_error": [
+      0.07773831435527924,
+      0.41737667294806435
+    ],
+    "gain_by_horizon": {
+      "1-7": 0.015019391659036319,
+      "8-14": 0.008032858813416643,
+      "15-28": -0.1407782799962225,
+      "29-56": 0.011384210863188637
+    },
+    "gain_by_origin": [
+      -0.12275896506474582,
+      0.004819144723616331,
+      0.03752818787890455
+    ],
+    "gain_Bank holiday +-1 day": 0.013615815464516179,
+    "gain_Christmas (18 Dec-3 Jan)": -0.3979176827657751,
+    "gain_Normal day": 0.015035342933815365
+  },
+  "chronos2_ft_lora_vs_chronos2_zs": {
+    "mean_gain": -0.01894646652396768,
+    "share_improved": 0.2972972972972973,
+    "spearman_volume": [
+      -0.016198772807297156,
+      0.8659981717987087
+    ],
+    "spearman_volatility": [
+      0.2691839407565804,
+      0.004278608699507124
+    ],
+    "spearman_missing": [
+      0.17598329368814464,
+      0.06466636475294536
+    ],
+    "spearman_zs_error": [
+      0.07878254727189266,
+      0.41112911200960955
+    ],
+    "gain_by_horizon": {
+      "1-7": 0.022225403051754355,
+      "8-14": -0.013417250702185024,
+      "15-28": -0.09956663844769653,
+      "29-56": 0.009549956023205408
+    },
+    "gain_by_origin": [
+      -0.0942032997484874,
+      0.017453087175398174,
+      0.01937537027895031
+    ],
+    "gain_Bank holiday +-1 day": 0.0025651033347211527,
+    "gain_Christmas (18 Dec-3 Jan)": -0.29850355667276185,
+    "gain_Normal day": 0.012877424671803528
+  },
+  "chronos2_ft_cov_vs_chronos2_zs_cov": {
+    "mean_gain": -0.02498763004787,
+    "share_improved": 0.27927927927927926,
+    "spearman_volume": [
+      -0.2147653656945797,
+      0.023601123045085316
+    ],
+    "spearman_volatility": [
+      0.1875714345300002,
+      0.04868370801485316
+    ],
+    "spearman_missing": [
+      -0.09096077110020853,
+      0.3423903040680931
+    ],
+    "spearman_zs_error": [
+      0.1285585480841723,
+      0.17872110604590305
+    ],
+    "gain_by_horizon": {
+      "1-7": 0.0041789442744596395,
+      "8-14": -0.00684167891980858,
+      "15-28": -0.07653463979393926,
+      "29-56": -0.011250370601606718
+    },
+    "gain_by_origin": [
+      -0.04719739145387947,
+      -0.005113334508396017,
+      -0.022890088088454386
+    ],
+    "gain_Bank holiday +-1 day": -0.1019322517097575,
+    "gain_Christmas (18 Dec-3 Jan)": -0.17103853831255433,
+    "gain_Normal day": -0.002837521878385263
+  },
+  "chronos_bolt_small_ft_vs_chronos_bolt_small_zs": {
+    "mean_gain": 0.04393999667550774,
+    "share_improved": 0.8918918918918919,
+    "spearman_volume": [
+      -0.008639090899139987,
+      0.9282953135407327
+    ],
+    "spearman_volatility": [
+      -0.12564634132995012,
+      0.188847814692054
+    ],
+    "spearman_missing": [
+      -0.2629907850251944,
+      0.005292306720305024
+    ],
+    "spearman_zs_error": [
+      0.337814477136514,
+      0.00028783594866389425
+    ],
+    "gain_by_horizon": {
+      "1-7": 0.038377706253851174,
+      "8-14": 0.0298547434245523,
+      "15-28": 0.027129122566360353,
+      "29-56": 0.05761312073206282
+    },
+    "gain_by_origin": [
+      0.05741459687369277,
+      0.027641727498201485,
+      0.0472389059982008
+    ],
+    "gain_Bank holiday +-1 day": 0.030678608139270036,
+    "gain_Christmas (18 Dec-3 Jan)": 0.04171141172565651,
+    "gain_Normal day": 0.04525135344942455
+  }
+}
+
+worst ATMs for lightgbm
+     atm  MASE  volume  volatility  missing volume_grp volatility_grp missing_grp
+NN5-051 1.182  14.038       0.240    0.034        low           high        high
+NN5-088 1.134  13.553       0.308    0.032        low           high        high
+NN5-101 1.108  19.107       0.217    0.034        mid            mid        high
+NN5-110 1.092  23.773       0.269    0.027       high           high         mid
+NN5-026 1.082  12.792       0.184    0.019        low            low         low

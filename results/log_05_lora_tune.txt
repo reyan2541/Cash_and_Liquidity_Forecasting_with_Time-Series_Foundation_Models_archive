@@ -1,0 +1,11 @@
+[tune] chronos2_lora_lr0.0001: 111 series, cutoff=567
+Loading weights:   0%|          | 0/170 [00:00<?, ?it/s]Loading weights:   6%|5         | 10/170 [00:00<00:01, 82.00it/s]Loading weights:  18%|#7        | 30/170 [00:00<00:00, 140.32it/s]Loading weights:  26%|##6       | 45/170 [00:00<00:00, 132.82it/s]Loading weights: 100%|##########| 170/170 [00:00<00:00, 444.71it/s]
+  step    0  val MASE 0.8439  wQL 0.1456  (0s)
+  step   25  val MASE 0.7747  wQL 0.1338  (257s)
+  step   50  val MASE 0.7815  wQL 0.1343  (496s)
+  step   75  val MASE 0.7843  wQL 0.1348  (735s)
+  step  100  val MASE 0.7826  wQL 0.1346  (974s)
+  step  125  val MASE 0.7849  wQL 0.1349  (1213s)
+  step  150  val MASE 0.7852  wQL 0.1349  (1455s)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+best step 25 val MASE 0.7747

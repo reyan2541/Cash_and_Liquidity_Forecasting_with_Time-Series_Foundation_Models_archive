@@ -1,0 +1,10 @@
+# Light dependencies for the Streamlit front end (Streamlit Community Cloud / Hugging Face Spaces).
+--extra-index-url https://download.pytorch.org/whl/cpu
+streamlit>=1.49
+plotly>=5.20
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+pyarrow>=14
+torch>=2.2
+chronos-forecasting>=2.0
