@@ -4,36 +4,32 @@
 \section{Problem Formulation and Industry Link}\label{sec:problem}
 
 \subsection{The business process}
-A retail bank must decide, for every automated teller machine (ATM), how much
-cash to load at each replenishment. Loading too little causes a
-\emph{stock-out}: customers are turned away, fee income is lost, the bank's
-reputation suffers and an expensive emergency cash-in-transit (CIT) run may be
-needed. Loading too much leaves cash idle in the machine, where it earns no
-interest, must be insured and must eventually be collected again. At the scale
-of a branch network, the same forecasting problem appears in intraday and
-short-term liquidity planning \citep{bcbs2008liquidity}. ATM cash demand
-forecasting is therefore an established operational analytics problem in
-banking \citep{venkatesh2014atm}; the NN5 competition was built around exactly
-this task \citep{crone2008nn5,andrawis2011nn5}.
+Every ATM needs a cash load. Load too little and the machine runs empty:
+customers leave empty-handed, the bank loses fees, and an emergency
+cash-in-transit (CIT) trip may be needed. Load too much and the cash sits
+idle, earns nothing, still has to be insured, and will be collected again
+later. The same tension shows up in short-term and intraday liquidity
+planning across a branch network \citep{bcbs2008liquidity}. Banks have
+worked on ATM demand forecasts for years
+\citep{venkatesh2014atm}; the NN5 competition was set up around this exact
+job \citep{crone2008nn5,andrawis2011nn5}.
 
-\paragraph{Job of finance.} The course frames every use case by one of four
-jobs that finance has always done: Lending, Payments, Risk \& insurance, and
-Investing \& advice. This project serves \emph{Payments}: it decides how
-physical cash is positioned across the ATM network so that customers can
-withdraw money when and where they need it. It also touches \emph{Risk},
-because the same forecasts drive branch and treasury liquidity planning. In
-the course's map of finance tasks to ML problem types, it is ``signals and
-forecasting'': a time-series regression problem whose state-of-the-art family
-is time-series foundation models, with challenges C2 and C4 as the main ones.
+\paragraph{Job of finance.} Finance work is commonly grouped into four jobs:
+Lending, Payments, Risk \& insurance, and Investing \& advice. This project
+sits mainly under \emph{Payments}: deciding where physical cash should be so
+customers can withdraw when they need to. It also leans into \emph{Risk},
+because treasury uses the same numbers for branch liquidity. As an ML task it
+is signals and forecasting---a time-series regression problem where
+time-series foundation models are the current frontier, and C2 and C4 are the
+issues that matter most.
 
-\paragraph{Industry precedent.} Banks and ATM network operators run cash
-forecasting and optimisation services that predict per-machine withdrawals and
-schedule CIT replenishment; the published academic counterpart
-\citep{venkatesh2014atm} uses clustering and neural networks on ATM withdrawal
-series. Time-series foundation models (TSFMs) such as Chronos
-\citep{ansari2024chronos}, Chronos-2 \citep{ansari2025chronos2}, TimesFM
-\citep{das2024timesfm} and Moirai \citep{woo2024moirai} promise to replace a
-per-portfolio modelling effort with a single pretrained model.
+\paragraph{Industry precedent.} In practice, banks and ATM networks already
+run withdrawal forecasts and CIT schedules. The academic side of that work
+\citep{venkatesh2014atm} used clustering and neural nets on ATM series.
+Newer pretrained models---Chronos \citep{ansari2024chronos}, Chronos-2
+\citep{ansari2025chronos2}, TimesFM \citep{das2024timesfm}, Moirai
+\citep{woo2024moirai}---aim to replace building a separate model for every
+portfolio with one model that already saw many series.
 
 \subsection{ML formulation}
 Let $y_{i,t}\ge 0$ be the cash withdrawn from ATM $i\in\{1,\dots,N\}$ on day
@@ -49,21 +45,23 @@ The median $\hat q^{(0.5)}$ is the point forecast; the upper quantiles drive
 the cash-loading decision (Section~\ref{sec:cost}).
 
 \subsection{The research question}
-The project card asks: \emph{is zero-shot forecasting good enough, and when
-does fine-tuning pay off?} We operationalise this as three testable questions.
+The project card puts it plainly: \emph{is zero-shot forecasting good enough,
+and when does fine-tuning pay off?} I break that into three questions I can
+actually answer with the data.
 \begin{description}[leftmargin=1.2em,itemsep=1pt]
-  \item[Q1] Does a zero-shot TSFM beat well-tuned classical (AutoETS,
-  AutoARIMA) and machine-learning (global LightGBM) baselines on MASE, sMAPE,
-  quantile loss and stock-out cost?
-  \item[Q2] Does fine-tuning the TSFM on the bank's own history improve on
-  zero-shot, for which horizons, periods and ATMs, and at what compute cost?
-  \item[Q3] Are the conclusions robust to data faults, honest about
-  pre-training contamination, and fair across ATM types?
+  \item[Q1] Can a zero-shot TSFM beat solid classical baselines (AutoETS,
+  AutoARIMA) and a tuned global LightGBM on MASE, sMAPE, quantile loss and
+  stock-out cost?
+  \item[Q2] Does fine-tuning on this bank's history improve on zero-shot---for
+  which horizons, periods and ATMs---and what does that cost in compute?
+  \item[Q3] Do the answers hold up under data faults, stay honest about
+  pre-training contamination, and treat different ATM types fairly?
 \end{description}
 
 \subsection{Challenges (C1--C6)}
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
+\renewcommand{\arraystretch}{1.25}
 \caption{Challenges that dominate the project and how the design handles them.}
 \label{tab:challenges}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.6cm}X@{}}
@@ -98,22 +96,21 @@ machine. \\
 
 \section{Data}\label{sec:data}
 \subsection{Source}
-NN5 \citep{crone2008nn5} contains daily cash withdrawals from 111 ATMs in the
-United Kingdom between 18~March~1996 and 17~May~1998 (791 days). The original
-competition released 735 days and evaluated a 56-day horizon; we use the
-complete 791-day series as distributed in the
-\texttt{autogluon/\allowbreak chronos\_datasets} collection on the Hugging Face
-Hub, with missing values retained (the same competition data is also
-distributed in the Monash archive \citep{godahewa2021monash}). The download is scripted
-(\texttt{scripts/01\_prepare\_data.py}).
+NN5 \citep{crone2008nn5} is daily cash withdrawals from 111 UK ATMs, from
+18~March~1996 to 17~May~1998 (791 days). The original competition published
+735 days and scored a 56-day horizon. I use the full 791-day series from the
+\texttt{autogluon/\allowbreak chronos\_datasets} collection on Hugging Face,
+keeping the missing values as they are (the same series also sits in the
+Monash archive \citep{godahewa2021monash}). Download is handled by
+\texttt{scripts/01\_prepare\_data.py}.
 
 \subsection{Missing and censored observations}
-Withdrawals are recorded as \texttt{NaN} on 1{,}677 ATM-days and as exactly
-zero on 419 ATM-days (2.39\% of all cells together). Zero withdrawals at
-an ATM with a mean of about 18 units a day are not credible demand
-observations: they cluster on bank holidays (e.g.\ 25~May, 4~May, Easter) and
-indicate that the machine was closed, empty or broken. Both are treated as
-\emph{unobserved} demand (challenge C3). The policy has three consequences.
+There are 1{,}677 \texttt{NaN} ATM-days and 419 exact zeros (2.39\% of cells
+together). For an ATM that usually moves about 18 units a day, a recorded
+zero is rarely real demand: those zeros pile up on bank holidays (25~May,
+4~May, Easter and similar) and usually mean the machine was closed, empty or
+broken. I treat both as \emph{unobserved} demand (challenge C3). That choice
+has three practical effects.
 \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
   \item Unobserved target days are excluded from every metric.
   \item Models that need complete inputs (ETS, ARIMA, LightGBM) receive a
@@ -131,20 +128,30 @@ All covariates are known in advance: day of week, day of month, month, an
 England-and-Wales bank-holiday indicator (gov.uk historic list), the signed
 distance in days to the nearest bank holiday (clipped to $\pm7$), a Christmas
 period flag (18~December to 3~January) and a month-end flag (day $\ge 28$).
+Figure~\ref{fig:data} shows three example series with the evaluation windows
+and the share of unobserved ATMs per day.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_data_overview.pdf}
+\caption{Top: three example ATMs with the validation (yellow) and test (grey) windows; dotted lines separate the three test origins. Bottom: share of ATMs with unobserved demand per day; red lines mark UK bank holidays.}
+\label{fig:data}
+\end{figure}
 
 \section{Evaluation Protocol}\label{sec:protocol}
 \subsection{Forward-in-time splits}
-Random splits are invalid for forecasting \citep{tashman2000origin,bergmeir2018cv}.
-We use a rolling-origin design with a validation origin and three
-non-overlapping test origins (Table~\ref{tab:windows}). The validation window
-is used only for model selection (LightGBM hyper-parameters, number of
-fine-tuning steps and learning-rate regime). After selection, every
-\emph{learned} model (LightGBM, fine-tuned TSFMs) is re-trained once on all
-data before the first test origin ($c=623$) and then \emph{frozen} for all
-three test windows, which mimics a model deployed in December 1997 and used
-for six months. Local statistical models are refitted at every origin on the
-history available at that origin, and zero-shot TSFMs always condition on the
-full history before the origin; neither ever sees a test target.
+Random train/test cuts do not work for forecasting
+\citep{tashman2000origin,bergmeir2018cv}. The design here is rolling-origin:
+one validation origin and three non-overlapping test origins
+(Table~\ref{tab:windows}). Validation is only for picking things---LightGBM
+hyper-parameters, fine-tuning steps, learning-rate regime. Once those are
+fixed, every \emph{learned} model (LightGBM, fine-tuned TSFMs) is trained once
+on everything before the first test origin ($c=623$) and then \emph{frozen}
+for all three test windows. That is meant to look like a model put into
+production in December 1997 and left alone for six months. Local statistical
+models are refitted at each origin on the history then available. Zero-shot
+TSFMs always condition on history before the origin. Neither family ever
+sees a test target.
 
 \input{tables/data_windows.tex}
 
@@ -158,11 +165,11 @@ For series $i$ and origin $c$, the mean absolute scaled error
 \end{equation}
 where $\mathcal{O}_{i,c}$ are the observed target days and
 $\mathcal{P}_{i,c}$ the observed in-sample pairs before $c$. A value below~1
-means the forecast beats the in-sample one-step seasonal-naive error. We report the mean over
-ATMs and origins. The symmetric MAPE is
+means the forecast beats the in-sample one-step seasonal-naive error. The
+mean over ATMs and origins is reported. The symmetric MAPE is
 $\mathrm{sMAPE}=\frac{200}{|\mathcal{O}|}\sum|y-\hat y|/(|y|+|\hat y|)$.
-Both are also reported by horizon bucket
-($h\in[1,7],[8,14],[15,28],[29,56]$) as the card requires.
+Both metrics are also broken out by horizon bucket
+($h\in[1,7],[8,14],[15,28],[29,56]$), as the project card requires.
 
 \subsection{Probabilistic metrics}
 The weighted quantile loss averages the pinball loss
@@ -172,7 +179,7 @@ $\rho_\tau(u)=\max(\tau u,(\tau-1)u)$ over the nine levels
 \mathrm{wQL}=\frac{1}{|\mathcal{T}|}\sum_{\tau\in\mathcal{T}}
 \frac{2\sum_{i,t\in\mathcal{O}}\rho_\tau\big(y_{i,t}-\hat q^{(\tau)}_{i,t}\big)}{\sum_{i,t\in\mathcal{O}}|y_{i,t}|}.
 \end{equation}
-We also report the empirical coverage of the central 80\% interval
+I also report empirical coverage of the central 80\% interval
 $[\hat q^{(0.1)},\hat q^{(0.9)}]$ and full reliability curves
 $\Pr(y\le\hat q^{(\tau)})$ against $\tau$.
 
@@ -181,25 +188,25 @@ If $s$ cash units are loaded for a day with demand $y$, the cost is
 \begin{equation}
 C(s,y)=c_u\,(y-s)^+ + c_o\,(s-y)^+ ,
 \end{equation}
-with $c_u$ the cost of a unit of unmet demand and $c_o$ the cost of a unit of
-idle cash. Minimising $\mathbb{E}[C(s,y)]$ gives the classical newsvendor
-solution $s^\ast=F^{-1}(\tau^\ast)$, $\tau^\ast=c_u/(c_u+c_o)$
-\citep{khouja1999newsvendor}. Since $C(s,y)=(c_u+c_o)\,\rho_{\tau^\ast}(y-s)$,
-the expected cost is exactly a scaled pinball loss, so a better calibrated
-upper quantile translates directly into money. Our main setting uses
-$c_u/c_o=9$ ($\tau^\ast=0.9$, i.e.\ a 90\% service level); we report the cost
-per unit of observed demand, the stock-out rate $\Pr(y>s)$ (target 10\%) and
-the idle-cash ratio, and a sensitivity analysis for
-$c_u/c_o\in\{1,1.5,2.33,4,9\}$. We acknowledge that real ATMs are replenished
-every few days rather than daily; the daily newsvendor is a transparent proxy
-that ranks forecasters by the quality of their upper quantiles.
+where $c_u$ is unmet demand and $c_o$ is idle cash. Minimising
+$\mathbb{E}[C(s,y)]$ gives the usual newsvendor load
+$s^\ast=F^{-1}(\tau^\ast)$, $\tau^\ast=c_u/(c_u+c_o)$
+\citep{khouja1999newsvendor}. Because
+$C(s,y)=(c_u+c_o)\,\rho_{\tau^\ast}(y-s)$, expected cost is just a scaled
+pinball loss: a better upper quantile really does mean less money wasted.
+The main setting is $c_u/c_o=9$ ($\tau^\ast=0.9$, a 90\% service level). I
+report cost per unit of observed demand, stock-out rate $\Pr(y>s)$ (target
+10\%), idle-cash ratio, and a sensitivity sweep over
+$c_u/c_o\in\{1,1.5,2.33,4,9\}$. Real ATMs are topped up every few days, not
+daily; the daily newsvendor is still a clear way to rank models by their
+upper quantiles.
 
 \subsection{Statistical significance}
 Differences in MASE between two models are assessed with a paired bootstrap
 over ATMs \citep{efron1993bootstrap} (5{,}000 resamples of the 111 per-ATM MASE
-differences, averaged over the three origins); we report the mean difference,
-its 95\% percentile interval and the share of ATMs on which the first model is
-better.
+differences, averaged over the three origins). The mean difference, its 95\%
+percentile interval and the share of ATMs on which the first model is better
+are reported.
 
 \section{Models}\label{sec:models}
 \subsection{Baselines}
@@ -230,37 +237,36 @@ validation window; the selected configuration is re-trained at $c=623$.
 \subsection{Time-series foundation models}
 \paragraph{Chronos-Bolt.} A T5 encoder--decoder that splits the scaled context
 into patches of 16 observations and directly decodes nine quantiles for up to
-64 future steps \citep{ansari2024chronos}. We evaluate the Tiny (9M), Small
-(48M) and Base (205M) checkpoints. Crucially, NN5 was one of the held-out
-\emph{zero-shot} benchmark datasets of the Chronos paper and was excluded from
-its pre-training corpus, so Chronos-Bolt results on NN5 are genuinely
-zero-shot.
+64 future steps \citep{ansari2024chronos}. The Tiny (9M), Small (48M) and
+Base (205M) checkpoints are evaluated. Importantly, NN5 was a held-out
+\emph{zero-shot} benchmark in the Chronos paper and was excluded from its
+pre-training corpus, so Chronos-Bolt results on NN5 are genuinely zero-shot.
 \paragraph{Chronos-2.} A 120M-parameter encoder-only model with group attention
 that supports past and known-future covariates and multivariate inputs
-\citep{ansari2025chronos2}; a 28M Small variant is also evaluated. Chronos-2 is
-the current state of the art on the GIFT-Eval and fev-bench leaderboards
+\citep{ansari2025chronos2}; a 28M Small variant is also evaluated. Chronos-2
+ranks near the top of the GIFT-Eval and fev-bench leaderboards
 \citep{aksu2024gifteval}. Its model card states that it was pre-trained on a
 subset of the \texttt{autogluon/chronos\_datasets} collection, which contains
 NN5; its NN5 results may therefore be contaminated (Section~\ref{sec:contam}).
 
 \subsection{Fine-tuning}
-\paragraph{Chronos-2.} We use the library's \texttt{fit} method (Hugging Face
-\texttt{Trainer}, AdamW, linear decay, batch of 32 series, context 512 days,
-prediction length 56). Two regimes are compared, each with its number of
-steps selected on the validation window:
+\paragraph{Chronos-2.} Fine-tuning uses the library's \texttt{fit} method
+(Hugging Face \texttt{Trainer}, AdamW, linear decay, batch of 32 series,
+context 512 days, prediction length 56). Two regimes are compared; the step
+count for each is chosen on the validation window:
 \begin{itemize}[itemsep=1pt]
 \item Full fine-tuning at learning rate $10^{-5}$: 100 steps, with a 25-step
 run kept as an ablation.
 \item LoRA \citep{hu2022lora} on the attention projections and the output
 layer (rank 8, $\alpha=16$, learning rate $10^{-4}$): 25 steps.
 \end{itemize}
-A variant with calendar covariates is also fine-tuned (full).
-\paragraph{Chronos-Bolt.} The library provides no fine-tuning routine for
-Bolt, so we implemented Algorithm~\ref{alg:bolt}: windows are sampled
-uniformly over ATMs and end days with the entire 56-day target inside the
-training history, the context length is randomised so the model stays robust
-to short histories, and the model's own masked quantile loss is minimised.
-\begin{algorithm}[h]
+A calendar-covariate variant is also fine-tuned (full update).
+\paragraph{Chronos-Bolt.} The library has no fine-tuning path for Bolt, so
+Algorithm~\ref{alg:bolt} was implemented: windows are drawn uniformly over
+ATMs and end days with the full 56-day target inside the training history;
+context length is randomised so the model stays useful on short histories;
+and the model's own masked quantile loss is minimised.
+\begin{algorithm}[H]
 \caption{Leakage-free fine-tuning of Chronos-Bolt}\label{alg:bolt}
 \begin{algorithmic}[1]
 \Require series $Y\in\mathbb{R}^{N\times T}$ with NaN gaps, cutoff $c$, steps $S$, batch $B$, max context $L_{\max}$
